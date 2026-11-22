@@ -1,0 +1,28 @@
+@use "../../styles/variables" as *;
+
+.standaard,
+.bezig,
+.afgerond,
+.geparkeerd {
+  display: inline-block;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  background: $lavendel;
+  color: $blauw;
+}
+
+.bezig {
+  background: #d9e6f5;
+  color: $link;
+}
+
+.afgerond {
+  background: #e5f0e3;
+  color: $groen;
+}
+
+.geparkeerd {
+  background: $grijs;
+  color: $gedempt;
+}

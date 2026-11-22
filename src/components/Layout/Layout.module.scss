@@ -1,0 +1,60 @@
+@use "../../styles/variables" as *;
+
+.scherm {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.bovenbalk {
+  background: $wit;
+  padding: 1.15rem 1.5rem 1rem;
+  border-bottom: 1px solid $lavendel;
+}
+
+.organisatie {
+  color: $blauw;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.titel {
+  font-family: $font-kop;
+  color: $blauw;
+  font-size: 1.7rem;
+  margin-top: 0.15rem;
+}
+
+.nav {
+  background: $blauw;
+  display: flex;
+  padding: 0 1.1rem;
+}
+
+.link,
+.actief {
+  color: $wit;
+  text-decoration: none;
+  padding: 0.85rem 0.95rem;
+}
+
+.actief {
+  background: $wit;
+  color: $blauw;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 3rem;
+}
+
+.footer {
+  background: $blauw;
+  color: $wit;
+  padding: 1.1rem 1.5rem;
+  font-size: 0.9rem;
+}

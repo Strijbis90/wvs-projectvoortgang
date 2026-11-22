@@ -1,0 +1,94 @@
+@use "../../styles/variables" as *;
+
+.formulier {
+  background: $lavendel;
+  border-radius: 4px;
+  padding: 1.25rem 1.3rem 1.4rem;
+  margin-top: 1rem;
+}
+
+.uitleg {
+  margin: 0.4rem 0 0.2rem;
+}
+
+.veld {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.9rem;
+}
+
+.label {
+  font-weight: 700;
+  color: $blauw;
+}
+
+.invoer,
+.keuze,
+.tekstvak {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid $rand;
+  border-radius: 4px;
+  background: $wit;
+  color: $tekst;
+}
+
+.tekstvak {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.invoer:focus-visible,
+.keuze:focus-visible,
+.tekstvak:focus-visible,
+.opslaan:focus-visible,
+.annuleren:focus-visible {
+  outline: 2px solid $link;
+  outline-offset: 2px;
+}
+
+.rij {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
+}
+
+.fout {
+  margin-top: 0.8rem;
+  color: $fout;
+  font-weight: 700;
+}
+
+.knoppen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1.1rem;
+}
+
+.opslaan,
+.annuleren {
+  border-radius: 4px;
+  padding: 0.65rem 1.05rem;
+  cursor: pointer;
+}
+
+.opslaan {
+  background: $blauw;
+  color: $wit;
+  border: 1px solid $blauw;
+}
+
+.annuleren {
+  background: $wit;
+  color: $blauw;
+  border: 1px solid $blauw;
+}
+
+@media (max-width: 700px) {
+  .rij {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

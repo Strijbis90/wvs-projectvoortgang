@@ -1,0 +1,81 @@
+@use "../../styles/variables" as *;
+
+.terug {
+  display: inline-block;
+  margin-bottom: 0.9rem;
+}
+
+.kop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.nummer {
+  color: $blauw;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+}
+
+.bewerk {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: $wit;
+  color: $blauw;
+  border: 1px solid $blauw;
+  border-radius: 4px;
+  padding: 0.5rem 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bewerk:focus-visible {
+  outline: 2px solid $link;
+  outline-offset: 2px;
+}
+
+.icoon {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: currentColor;
+}
+
+.blok {
+  background: $wit;
+  border: 1px solid $lavendel;
+  padding: 1.15rem 1.25rem 1.3rem;
+  margin-top: 1rem;
+}
+
+.gegevens {
+  display: grid;
+  grid-template-columns: 13rem 1fr;
+  gap: 0.55rem 1rem;
+  margin-top: 0.8rem;
+}
+
+.term {
+  font-weight: 700;
+  color: $blauw;
+}
+
+.waarde {
+  white-space: pre-wrap;
+}
+
+@media (max-width: 700px) {
+  .kop {
+    flex-direction: column;
+  }
+
+  .gegevens {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .term {
+    margin-top: 0.55rem;
+  }
+}

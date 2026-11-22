@@ -1,0 +1,117 @@
+@use "../../styles/variables" as *;
+
+.kop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.uitleg {
+  margin-top: 0.35rem;
+}
+
+.leeg {
+  margin-top: 0.8rem;
+}
+
+.tabel {
+  width: 100%;
+  border-collapse: collapse;
+  background: $wit;
+  margin-top: 0.9rem;
+}
+
+.tabel th,
+.tabel td {
+  text-align: left;
+  padding: 0.75rem 0.85rem;
+  border-bottom: 1px solid $lavendel;
+  vertical-align: top;
+}
+
+.tabel th {
+  background: $blauw;
+  color: $wit;
+  font-weight: 700;
+}
+
+.rij {
+  position: relative;
+}
+
+.rij:hover {
+  background: $lavendel;
+}
+
+.rijlink {
+  color: $blauw;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.rijlink::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.rijlink:hover {
+  text-decoration: underline;
+}
+
+.nieuw {
+  background: $blauw;
+  color: $wit;
+  border: 1px solid $blauw;
+  border-radius: 4px;
+  padding: 0.6rem 0.95rem;
+  cursor: pointer;
+}
+
+.nieuw:focus-visible {
+  outline: 2px solid $link;
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .kop {
+    flex-direction: column;
+  }
+
+  .tabel thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .tabel,
+  .tabel tbody,
+  .tabel tr,
+  .tabel td {
+    display: block;
+    width: 100%;
+  }
+
+  .tabel tr {
+    margin-bottom: 0.75rem;
+    border: 1px solid $lavendel;
+  }
+
+  .tabel td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 0;
+  }
+
+  .tabel td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    color: $blauw;
+  }
+}

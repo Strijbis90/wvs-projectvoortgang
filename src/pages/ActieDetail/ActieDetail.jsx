@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import ActieFormulier from "../../components/ActieFormulier/ActieFormulier";
 import StatusLabel from "../../components/StatusLabel/StatusLabel";
 import { formatDatum } from "../../helpers/datum";
+import { legeActie } from "../../helpers/keuzes";
 import { useIdeeen } from "../../context/IdeeenContext";
 import styles from "./ActieDetail.module.scss";
 
@@ -15,11 +16,19 @@ function tekstOfLeeg(waarde) {
 
 function ActieDetail() {
   const { id, actieId } = useParams();
-  const { ideeen, acties, actieWijzigen, actieAfronden } = useIdeeen();
+  const navigate = useNavigate();
+  const { ideeen, acties, actieWijzigen, actieAfronden, actieToevoegen, actieVerwijderen } = useIdeeen();
   const [bewerken, setBewerken] = useState(false);
+  const [nieuweActie, setNieuweActie] = useState(false);
+  const [bevestigVerwijderen, setBevestigVerwijderen] = useState(false);
+  const [verwijderd, setVerwijderd] = useState(false);
 
   const idee = ideeen.find((item) => item.id === id);
   const actie = acties.find((item) => item.id === actieId && item.ideeId === id);
+
+  if (verwijderd) {
+    return null;
+  }
 
   if (!idee || !actie) {
     return (
@@ -50,8 +59,15 @@ function ActieDetail() {
           </p>
           <h1>{bewerken ? "Actie bewerken" : actie.naam}</h1>
         </div>
-        {bewerken ? null : (
-          <button className={styles.bewerk} type="button" onClick={() => setBewerken(true)}>
+        {bewerken || nieuweActie ? null : (
+          <button
+            className={styles.bewerk}
+            type="button"
+            onClick={() => {
+              setNieuweActie(false);
+              setBewerken(true);
+            }}
+          >
             <svg className={styles.icoon} viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
             </svg>
@@ -89,13 +105,71 @@ function ActieDetail() {
             <dt className={styles.term}>Opmerkingen</dt>
             <dd className={styles.waarde}>{tekstOfLeeg(actie.opmerkingen)}</dd>
           </dl>
-          {actie.status === "Afgerond" ? null : (
-            <button className={styles.afronden} type="button" onClick={() => actieAfronden(actie.id)}>
-              Markeer als afgerond
-            </button>
-          )}
+          <div className={styles.knoppen}>
+            {actie.status === "Afgerond" ? null : (
+              <button className={styles.afronden} type="button" onClick={() => actieAfronden(actie.id)}>
+                Markeer als afgerond
+              </button>
+            )}
+            {actie.status === "Afgerond" && !nieuweActie ? (
+              <button className={styles.vervolg} type="button" onClick={() => setNieuweActie(true)}>
+                Nieuwe actie
+              </button>
+            ) : null}
+          </div>
         </section>
       )}
+
+      {bewerken ? null : (
+        <div className={styles.verwijderBlok}>
+          {bevestigVerwijderen ? (
+            <>
+              <p>Deze actie wordt verwijderd.</p>
+              <div className={styles.verwijderKnoppen}>
+                <button
+                  className={styles.verwijder}
+                  type="button"
+                  onClick={() => {
+                    setVerwijderd(true);
+                    actieVerwijderen(actie.id);
+                    navigate(`/ideeen/${idee.id}`);
+                  }}
+                >
+                  Verwijder actie
+                </button>
+                <button
+                  className={styles.annuleerVerwijder}
+                  type="button"
+                  onClick={() => setBevestigVerwijderen(false)}
+                >
+                  Annuleren
+                </button>
+              </div>
+            </>
+          ) : (
+            <button
+              className={styles.verwijder}
+              type="button"
+              onClick={() => setBevestigVerwijderen(true)}
+            >
+              Verwijder actie
+            </button>
+          )}
+        </div>
+      )}
+
+      {nieuweActie && !bewerken ? (
+        <ActieFormulier
+          beginwaarden={legeActie}
+          titel="Nieuwe actie"
+          submitLabel="Actie opslaan"
+          onOpslaan={(waarden) => {
+            const nieuweId = actieToevoegen(idee.id, waarden);
+            navigate(`/ideeen/${idee.id}/acties/${nieuweId}`);
+          }}
+          onAnnuleren={() => setNieuweActie(false)}
+        />
+      ) : null}
     </article>
   );
 }

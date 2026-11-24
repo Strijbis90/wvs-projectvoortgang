@@ -6,6 +6,7 @@ export const leegIdee = {
   onderwerp: "",
   toelichting: "",
   eigenaar: "",
+  actiehouder: "",
   winst: "",
   obstakels: "",
   status: "Nieuw",

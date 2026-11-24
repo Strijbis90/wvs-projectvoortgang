@@ -57,6 +57,8 @@ export function IdeeenProvider({ children }) {
         },
       ],
     }));
+
+    return id;
   }
 
   function actieWijzigen(id, invoer) {
@@ -68,6 +70,20 @@ export function IdeeenProvider({ children }) {
         }
         return { ...actie, ...invoer };
       }),
+    }));
+  }
+
+  function ideeVerwijderen(id) {
+    setGegevens((huidig) => ({
+      ideeen: huidig.ideeen.filter((idee) => idee.id !== id),
+      acties: huidig.acties.filter((actie) => actie.ideeId !== id),
+    }));
+  }
+
+  function actieVerwijderen(id) {
+    setGegevens((huidig) => ({
+      ...huidig,
+      acties: huidig.acties.filter((actie) => actie.id !== id),
     }));
   }
 
@@ -88,9 +104,11 @@ export function IdeeenProvider({ children }) {
     acties: gegevens.acties,
     ideeToevoegen,
     ideeWijzigen,
+    ideeVerwijderen,
     actieToevoegen,
     actieWijzigen,
     actieAfronden,
+    actieVerwijderen,
   };
 
   return <IdeeenContext.Provider value={waarde}>{children}</IdeeenContext.Provider>;

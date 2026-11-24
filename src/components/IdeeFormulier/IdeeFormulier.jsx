@@ -6,6 +6,7 @@ function IdeeFormulier({ beginwaarden, onOpslaan, onAnnuleren, submitLabel, tite
   const [onderwerp, setOnderwerp] = useState(beginwaarden.onderwerp);
   const [toelichting, setToelichting] = useState(beginwaarden.toelichting);
   const [eigenaar, setEigenaar] = useState(beginwaarden.eigenaar);
+  const [actiehouder, setActiehouder] = useState(beginwaarden.actiehouder || "");
   const [winst, setWinst] = useState(beginwaarden.winst);
   const [obstakels, setObstakels] = useState(beginwaarden.obstakels);
   const [status, setStatus] = useState(beginwaarden.status);
@@ -17,7 +18,7 @@ function IdeeFormulier({ beginwaarden, onOpslaan, onAnnuleren, submitLabel, tite
     event.preventDefault();
 
     if (onderwerp.trim() === "" || eigenaar.trim() === "") {
-      setFout("Vul een onderwerp en een eigenaar in.");
+      setFout("Vul een onderwerp in en wie het idee heeft aangeleverd.");
       return;
     }
 
@@ -25,6 +26,7 @@ function IdeeFormulier({ beginwaarden, onOpslaan, onAnnuleren, submitLabel, tite
       onderwerp: onderwerp.trim(),
       toelichting: toelichting.trim(),
       eigenaar: eigenaar.trim(),
+      actiehouder: actiehouder.trim(),
       winst: winst.trim(),
       obstakels: obstakels.trim(),
       status,
@@ -70,7 +72,7 @@ function IdeeFormulier({ beginwaarden, onOpslaan, onAnnuleren, submitLabel, tite
 
       <div className={styles.veld}>
         <label className={styles.label} htmlFor="idee-eigenaar">
-          Eigenaar
+          Aangeleverd door
         </label>
         <input
           className={styles.invoer}
@@ -78,6 +80,19 @@ function IdeeFormulier({ beginwaarden, onOpslaan, onAnnuleren, submitLabel, tite
           type="text"
           value={eigenaar}
           onChange={(event) => setEigenaar(event.target.value)}
+        />
+      </div>
+
+      <div className={styles.veld}>
+        <label className={styles.label} htmlFor="idee-actiehouder">
+          Actiehouder
+        </label>
+        <input
+          className={styles.invoer}
+          id="idee-actiehouder"
+          type="text"
+          value={actiehouder}
+          onChange={(event) => setActiehouder(event.target.value)}
         />
       </div>
 

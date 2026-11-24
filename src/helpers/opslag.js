@@ -6,11 +6,12 @@ function beginGegevens() {
     ideeen: [
       {
         id: "idee-1",
-        actienummer: "ZO-001",
+        actienummer: "001",
         onderwerp: "Storingsrondes op de zuivering samenvoegen",
         toelichting:
           "De ochtend- en middagronde overlappen. Eén ronde met een vaste checklist scheelt tijd en voorkomt dat punten blijven liggen.",
         eigenaar: "Teamleider Zuiveren",
+        actiehouder: "Procesoperator",
         winst: "Minder dubbel werk en een completer beeld van de installatie.",
         obstakels:
           "De roosters moeten mee veranderen. Niet iedereen is op hetzelfde moment op locatie.",
@@ -20,11 +21,12 @@ function beginGegevens() {
       },
       {
         id: "idee-2",
-        actienummer: "ZO-002",
+        actienummer: "002",
         onderwerp: "Kennis van de nachtdienst vastleggen",
         toelichting:
           "Ervaren collega's van de nachtdienst gaan de komende jaren uit dienst. Hun werkwijze staat nu vooral in hun hoofd.",
         eigenaar: "Coördinator Opleiden",
+        actiehouder: "Ploegleider nachtdienst",
         winst: "Nieuwe collega's kunnen sneller zelfstandig een nachtdienst draaien.",
         obstakels: "Tijd vrijmaken naast de normale bezetting.",
         status: "Nieuw",
@@ -84,6 +86,11 @@ export function laadGegevens() {
     if (!data.ideeen || !data.acties) {
       return beginGegevens();
     }
+    // Oude nummers ZO-001 worden 001
+    data.ideeen = data.ideeen.map((idee) => ({
+      ...idee,
+      actienummer: String(idee.actienummer).replace("ZO-", ""),
+    }));
     return data;
   } catch {
     return beginGegevens();
@@ -108,6 +115,5 @@ export function volgendActienummer(ideeen) {
     }
   });
 
-  const volgende = String(hoogste + 1).padStart(3, "0");
-  return `ZO-${volgende}`;
+  return String(hoogste + 1).padStart(3, "0");
 }

@@ -31,7 +31,9 @@
   white-space: nowrap;
 }
 
-.bewerk:focus-visible {
+.bewerk:focus-visible,
+.verwijder:focus-visible,
+.annuleerVerwijder:focus-visible {
   outline: 2px solid $link;
   outline-offset: 2px;
 }
@@ -63,6 +65,38 @@
 
 .waarde {
   white-space: pre-wrap;
+}
+
+.verwijderBlok {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid $lavendel;
+}
+
+.verwijderKnoppen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 0.7rem;
+}
+
+.verwijder,
+.annuleerVerwijder {
+  border-radius: 4px;
+  padding: 0.6rem 0.95rem;
+  cursor: pointer;
+}
+
+.verwijder {
+  background: $wit;
+  color: $fout;
+  border: 1px solid $fout;
+}
+
+.annuleerVerwijder {
+  background: $wit;
+  color: $blauw;
+  border: 1px solid $blauw;
 }
 
 @media (max-width: 700px) {

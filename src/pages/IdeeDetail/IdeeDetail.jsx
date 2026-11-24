@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import ActieLijst from "../../components/ActieLijst/ActieLijst";
 import IdeeFormulier from "../../components/IdeeFormulier/IdeeFormulier";
 import StatusLabel from "../../components/StatusLabel/StatusLabel";
@@ -15,9 +15,16 @@ function tekstOfLeeg(waarde) {
 
 function IdeeDetail() {
   const { id } = useParams();
-  const { ideeen, ideeWijzigen } = useIdeeen();
+  const navigate = useNavigate();
+  const { ideeen, ideeWijzigen, ideeVerwijderen } = useIdeeen();
   const [bewerken, setBewerken] = useState(false);
+  const [bevestigVerwijderen, setBevestigVerwijderen] = useState(false);
+  const [verwijderd, setVerwijderd] = useState(false);
   const idee = ideeen.find((item) => item.id === id);
+
+  if (verwijderd) {
+    return null;
+  }
 
   if (!idee) {
     return (
@@ -73,8 +80,10 @@ function IdeeDetail() {
               <dd className={styles.waarde}>{idee.onderwerp}</dd>
               <dt className={styles.term}>Toelichting</dt>
               <dd className={styles.waarde}>{tekstOfLeeg(idee.toelichting)}</dd>
-              <dt className={styles.term}>Eigenaar</dt>
+              <dt className={styles.term}>Aangeleverd door</dt>
               <dd className={styles.waarde}>{idee.eigenaar}</dd>
+              <dt className={styles.term}>Actiehouder</dt>
+              <dd className={styles.waarde}>{tekstOfLeeg(idee.actiehouder)}</dd>
             </dl>
           </section>
 
@@ -105,6 +114,44 @@ function IdeeDetail() {
       )}
 
       <ActieLijst ideeId={idee.id} />
+
+      {bewerken ? null : (
+        <div className={styles.verwijderBlok}>
+          {bevestigVerwijderen ? (
+            <>
+              <p>Dit idee en de bijbehorende acties worden verwijderd.</p>
+              <div className={styles.verwijderKnoppen}>
+                <button
+                  className={styles.verwijder}
+                  type="button"
+                  onClick={() => {
+                    setVerwijderd(true);
+                    ideeVerwijderen(idee.id);
+                    navigate("/");
+                  }}
+                >
+                  Verwijder idee
+                </button>
+                <button
+                  className={styles.annuleerVerwijder}
+                  type="button"
+                  onClick={() => setBevestigVerwijderen(false)}
+                >
+                  Annuleren
+                </button>
+              </div>
+            </>
+          ) : (
+            <button
+              className={styles.verwijder}
+              type="button"
+              onClick={() => setBevestigVerwijderen(true)}
+            >
+              Verwijder idee
+            </button>
+          )}
+        </div>
+      )}
     </article>
   );
 }

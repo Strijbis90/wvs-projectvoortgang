@@ -54,7 +54,7 @@ function IdeeenOverzicht() {
               <th scope="col">Onderwerp</th>
               <th scope="col">Status</th>
               <th scope="col">Prioriteit</th>
-              <th scope="col">Eigenaar</th>
+              <th scope="col">Aangeleverd door</th>
             </tr>
           </thead>
           <tbody>
@@ -72,7 +72,7 @@ function IdeeenOverzicht() {
                   <StatusLabel status={idee.status} />
                 </td>
                 <td data-label="Prioriteit">{idee.prioriteit}</td>
-                <td data-label="Eigenaar">{idee.eigenaar}</td>
+                <td data-label="Aangeleverd door">{idee.eigenaar}</td>
               </tr>
             ))}
           </tbody>

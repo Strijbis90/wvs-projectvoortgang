@@ -16,6 +16,12 @@ function Layout({ children }) {
         >
           Ideeën
         </NavLink>
+        <NavLink
+          to="/acties"
+          className={({ isActive }) => (isActive ? styles.actief : styles.link)}
+        >
+          Acties
+        </NavLink>
       </nav>
       <main className={styles.main}>{children}</main>
       <footer className={styles.footer}>

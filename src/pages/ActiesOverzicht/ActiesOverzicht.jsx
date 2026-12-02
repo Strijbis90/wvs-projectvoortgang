@@ -1,16 +1,21 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import ActieFilterBalk from "../../components/ActieFilterBalk/ActieFilterBalk";
 import StatusLabel from "../../components/StatusLabel/StatusLabel";
 import { formatDatum } from "../../helpers/datum";
+import { useFilters } from "../../context/FilterContext";
 import { useIdeeen } from "../../context/IdeeenContext";
 import styles from "./ActiesOverzicht.module.scss";
 
 function ActiesOverzicht() {
   const { ideeen, acties } = useIdeeen();
-  const [zoekterm, setZoekterm] = useState("");
-  const [status, setStatus] = useState("Alle");
-  const [actiehouder, setActiehouder] = useState("Alle");
+  const {
+    actieZoekterm,
+    setActieZoekterm,
+    actieStatus,
+    setActieStatus,
+    actieActiehouder,
+    setActieActiehouder,
+  } = useFilters();
 
   const actiehouders = [];
   acties.forEach((actie) => {
@@ -23,9 +28,9 @@ function ActiesOverzicht() {
   // Zoeken en filters werken samen
   const zichtbaar = acties
     .filter((actie) => {
-      const pastZoek = actie.naam.toLowerCase().includes(zoekterm.trim().toLowerCase());
-      const pastStatus = status === "Alle" || actie.status === status;
-      const pastHouder = actiehouder === "Alle" || actie.actiehouder === actiehouder;
+      const pastZoek = actie.naam.toLowerCase().includes(actieZoekterm.trim().toLowerCase());
+      const pastStatus = actieStatus === "Alle" || actie.status === actieStatus;
+      const pastHouder = actieActiehouder === "Alle" || actie.actiehouder === actieActiehouder;
       return pastZoek && pastStatus && pastHouder;
     })
     .sort((a, b) => {
@@ -45,13 +50,13 @@ function ActiesOverzicht() {
       <p className={styles.intro}>Alle onderliggende acties. Open een regel voor de details.</p>
 
       <ActieFilterBalk
-        zoekterm={zoekterm}
-        status={status}
-        actiehouder={actiehouder}
+        zoekterm={actieZoekterm}
+        status={actieStatus}
+        actiehouder={actieActiehouder}
         actiehouders={actiehouders}
-        onZoekterm={setZoekterm}
-        onStatus={setStatus}
-        onActiehouder={setActiehouder}
+        onZoekterm={setActieZoekterm}
+        onStatus={setActieStatus}
+        onActiehouder={setActieActiehouder}
       />
 
       {zichtbaar.length === 0 ? (

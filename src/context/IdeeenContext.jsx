@@ -38,7 +38,24 @@ export function IdeeenProvider({ children }) {
         if (idee.id !== id) {
           return idee;
         }
-        return { ...idee, ...invoer };
+        const statusGewijzigd = invoer.status !== undefined && invoer.status !== idee.status;
+        return {
+          ...idee,
+          ...invoer,
+          wachtOpBevestiging: statusGewijzigd ? true : idee.wachtOpBevestiging,
+        };
+      }),
+    }));
+  }
+
+  function ideeBevestigen(id) {
+    setGegevens((huidig) => ({
+      ...huidig,
+      ideeen: huidig.ideeen.map((idee) => {
+        if (idee.id !== id) {
+          return idee;
+        }
+        return { ...idee, wachtOpBevestiging: false };
       }),
     }));
   }
@@ -68,7 +85,24 @@ export function IdeeenProvider({ children }) {
         if (actie.id !== id) {
           return actie;
         }
-        return { ...actie, ...invoer };
+        const statusGewijzigd = invoer.status !== undefined && invoer.status !== actie.status;
+        return {
+          ...actie,
+          ...invoer,
+          wachtOpBevestiging: statusGewijzigd ? true : actie.wachtOpBevestiging,
+        };
+      }),
+    }));
+  }
+
+  function actieBevestigen(id) {
+    setGegevens((huidig) => ({
+      ...huidig,
+      acties: huidig.acties.map((actie) => {
+        if (actie.id !== id) {
+          return actie;
+        }
+        return { ...actie, wachtOpBevestiging: false };
       }),
     }));
   }
@@ -94,7 +128,7 @@ export function IdeeenProvider({ children }) {
         if (actie.id !== id) {
           return actie;
         }
-        return { ...actie, status: "Afgerond" };
+        return { ...actie, status: "Afgerond", wachtOpBevestiging: true };
       }),
     }));
   }
@@ -104,9 +138,11 @@ export function IdeeenProvider({ children }) {
     acties: gegevens.acties,
     ideeToevoegen,
     ideeWijzigen,
+    ideeBevestigen,
     ideeVerwijderen,
     actieToevoegen,
     actieWijzigen,
+    actieBevestigen,
     actieAfronden,
     actieVerwijderen,
   };

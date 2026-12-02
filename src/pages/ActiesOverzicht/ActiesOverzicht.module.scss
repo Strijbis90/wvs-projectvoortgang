@@ -8,6 +8,38 @@
   margin-top: 0.5rem;
 }
 
+.wacht {
+  margin: 1.25rem 0 1.5rem;
+  padding: 1rem;
+  background: $wit;
+  border: 1px solid $rand;
+  border-left: 4px solid $groen;
+}
+
+.wacht h2 {
+  margin: 0;
+}
+
+.wachtTekst {
+  margin: 0.4rem 0 0.9rem;
+}
+
+.bevestig {
+  position: relative;
+  z-index: 2;
+  background: $groen;
+  color: $wit;
+  border: 1px solid $groen;
+  border-radius: 4px;
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+}
+
+.bevestig:focus-visible {
+  outline: 2px solid $link;
+  outline-offset: 2px;
+}
+
 .tabel {
   width: 100%;
   border-collapse: collapse;

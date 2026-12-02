@@ -7,7 +7,7 @@ import { useIdeeen } from "../../context/IdeeenContext";
 import styles from "./ActiesOverzicht.module.scss";
 
 function ActiesOverzicht() {
-  const { ideeen, acties } = useIdeeen();
+  const { ideeen, acties, actieBevestigen } = useIdeeen();
   const {
     actieZoekterm,
     setActieZoekterm,
@@ -25,9 +25,16 @@ function ActiesOverzicht() {
   });
   actiehouders.sort((a, b) => a.localeCompare(b, "nl"));
 
-  // Zoeken en filters werken samen
+  const teBevestigen = acties
+    .filter((actie) => actie.wachtOpBevestiging)
+    .sort((a, b) => a.naam.localeCompare(b.naam, "nl"));
+
+  // Zoeken en filters werken samen. Nog niet bevestigde acties blijven apart.
   const zichtbaar = acties
     .filter((actie) => {
+      if (actie.wachtOpBevestiging) {
+        return false;
+      }
       const pastZoek = actie.naam.toLowerCase().includes(actieZoekterm.trim().toLowerCase());
       const pastStatus = actieStatus === "Alle" || actie.status === actieStatus;
       const pastHouder = actieActiehouder === "Alle" || actie.actiehouder === actieActiehouder;
@@ -58,6 +65,55 @@ function ActiesOverzicht() {
         onStatus={setActieStatus}
         onActiehouder={setActieActiehouder}
       />
+
+      {teBevestigen.length === 0 ? null : (
+        <section className={styles.wacht}>
+          <h2>Te bevestigen</h2>
+          <p className={styles.wachtTekst}>
+            Deze acties hebben een nieuwe status. Ze staan hier apart tot je ze bevestigt, zodat ze
+            niet tussen de acties komen die je nog moet behandelen.
+          </p>
+          <table className={styles.tabel}>
+            <thead>
+              <tr>
+                <th scope="col">Actienaam</th>
+                <th scope="col">Idee</th>
+                <th scope="col">Nieuwe status</th>
+                <th scope="col">Bevestigen</th>
+              </tr>
+            </thead>
+            <tbody>
+              {teBevestigen.map((actie) => {
+                const idee = ideeen.find((item) => item.id === actie.ideeId);
+                const ideeTekst = idee ? `${idee.actienummer} ${idee.onderwerp}` : "Onbekend idee";
+
+                return (
+                  <tr className={styles.rij} key={actie.id}>
+                    <td data-label="Actienaam">
+                      <Link className={styles.rijlink} to={`/ideeen/${actie.ideeId}/acties/${actie.id}`}>
+                        {actie.naam}
+                      </Link>
+                    </td>
+                    <td data-label="Idee">{ideeTekst}</td>
+                    <td data-label="Nieuwe status">
+                      <StatusLabel status={actie.status} />
+                    </td>
+                    <td data-label="Bevestigen">
+                      <button
+                        className={styles.bevestig}
+                        type="button"
+                        onClick={() => actieBevestigen(actie.id)}
+                      >
+                        Bevestigen
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </section>
+      )}
 
       {zichtbaar.length === 0 ? (
         <p className={styles.leeg}>Geen acties gevonden met deze zoekterm of filters.</p>

@@ -66,6 +66,44 @@ function ActiesOverzicht() {
         onActiehouder={setActieActiehouder}
       />
 
+      {zichtbaar.length === 0 ? (
+        <p className={styles.leeg}>Geen acties gevonden met deze zoekterm of filters.</p>
+      ) : (
+        <table className={styles.tabel}>
+          <thead>
+            <tr>
+              <th scope="col">Actienaam</th>
+              <th scope="col">Idee</th>
+              <th scope="col">Actiehouder</th>
+              <th scope="col">Deadline</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {zichtbaar.map((actie) => {
+              const idee = ideeen.find((item) => item.id === actie.ideeId);
+              const ideeTekst = idee ? `${idee.actienummer} ${idee.onderwerp}` : "Onbekend idee";
+
+              return (
+                <tr className={styles.rij} key={actie.id}>
+                  <td data-label="Actienaam">
+                    <Link className={styles.rijlink} to={`/ideeen/${actie.ideeId}/acties/${actie.id}`}>
+                      {actie.naam}
+                    </Link>
+                  </td>
+                  <td data-label="Idee">{ideeTekst}</td>
+                  <td data-label="Actiehouder">{actie.actiehouder}</td>
+                  <td data-label="Deadline">{formatDatum(actie.deadline)}</td>
+                  <td data-label="Status">
+                    <StatusLabel status={actie.status} />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      )}
+
       {teBevestigen.length === 0 ? null : (
         <section className={styles.wacht}>
           <h2>Te bevestigen</h2>
@@ -113,44 +151,6 @@ function ActiesOverzicht() {
             </tbody>
           </table>
         </section>
-      )}
-
-      {zichtbaar.length === 0 ? (
-        <p className={styles.leeg}>Geen acties gevonden met deze zoekterm of filters.</p>
-      ) : (
-        <table className={styles.tabel}>
-          <thead>
-            <tr>
-              <th scope="col">Actienaam</th>
-              <th scope="col">Idee</th>
-              <th scope="col">Actiehouder</th>
-              <th scope="col">Deadline</th>
-              <th scope="col">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {zichtbaar.map((actie) => {
-              const idee = ideeen.find((item) => item.id === actie.ideeId);
-              const ideeTekst = idee ? `${idee.actienummer} ${idee.onderwerp}` : "Onbekend idee";
-
-              return (
-                <tr className={styles.rij} key={actie.id}>
-                  <td data-label="Actienaam">
-                    <Link className={styles.rijlink} to={`/ideeen/${actie.ideeId}/acties/${actie.id}`}>
-                      {actie.naam}
-                    </Link>
-                  </td>
-                  <td data-label="Idee">{ideeTekst}</td>
-                  <td data-label="Actiehouder">{actie.actiehouder}</td>
-                  <td data-label="Deadline">{formatDatum(actie.deadline)}</td>
-                  <td data-label="Status">
-                    <StatusLabel status={actie.status} />
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
       )}
     </section>
   );

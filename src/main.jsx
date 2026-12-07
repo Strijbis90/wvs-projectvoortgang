@@ -4,10 +4,12 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
 import { FilterProvider } from "./context/FilterContext.jsx";
 import { IdeeenProvider } from "./context/IdeeenContext.jsx";
+import SupabaseTest from "./lib/SupabaseTest.jsx";
 import "./styles/global.scss";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
+    <SupabaseTest />
     <BrowserRouter>
       <IdeeenProvider>
         <FilterProvider>

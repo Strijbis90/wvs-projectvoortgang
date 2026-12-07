@@ -56,6 +56,41 @@ function IdeeenOverzicht() {
         onPrioriteit={setIdeePrioriteit}
       />
 
+      {zichtbaar.length === 0 ? (
+        <p className={styles.leeg}>Geen ideeën gevonden met deze zoekterm of filters.</p>
+      ) : (
+        <table className={styles.tabel}>
+          <thead>
+            <tr>
+              <th scope="col">Actienummer</th>
+              <th scope="col">Onderwerp</th>
+              <th scope="col">Status</th>
+              <th scope="col">Prioriteit</th>
+              <th scope="col">Aangeleverd door</th>
+            </tr>
+          </thead>
+          <tbody>
+            {zichtbaar.map((idee) => (
+              <tr className={styles.rij} key={idee.id}>
+                <td className={styles.nummer} data-label="Actienummer">
+                  {idee.actienummer}
+                </td>
+                <td data-label="Onderwerp">
+                  <Link className={styles.rijlink} to={`/ideeen/${idee.id}`}>
+                    {idee.onderwerp}
+                  </Link>
+                </td>
+                <td data-label="Status">
+                  <StatusLabel status={idee.status} />
+                </td>
+                <td data-label="Prioriteit">{idee.prioriteit}</td>
+                <td data-label="Aangeleverd door">{idee.eigenaar}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+
       {teBevestigen.length === 0 ? null : (
         <section className={styles.wacht}>
           <h2>Te bevestigen</h2>
@@ -100,41 +135,6 @@ function IdeeenOverzicht() {
             </tbody>
           </table>
         </section>
-      )}
-
-      {zichtbaar.length === 0 ? (
-        <p className={styles.leeg}>Geen ideeën gevonden met deze zoekterm of filters.</p>
-      ) : (
-        <table className={styles.tabel}>
-          <thead>
-            <tr>
-              <th scope="col">Actienummer</th>
-              <th scope="col">Onderwerp</th>
-              <th scope="col">Status</th>
-              <th scope="col">Prioriteit</th>
-              <th scope="col">Aangeleverd door</th>
-            </tr>
-          </thead>
-          <tbody>
-            {zichtbaar.map((idee) => (
-              <tr className={styles.rij} key={idee.id}>
-                <td className={styles.nummer} data-label="Actienummer">
-                  {idee.actienummer}
-                </td>
-                <td data-label="Onderwerp">
-                  <Link className={styles.rijlink} to={`/ideeen/${idee.id}`}>
-                    {idee.onderwerp}
-                  </Link>
-                </td>
-                <td data-label="Status">
-                  <StatusLabel status={idee.status} />
-                </td>
-                <td data-label="Prioriteit">{idee.prioriteit}</td>
-                <td data-label="Aangeleverd door">{idee.eigenaar}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
       )}
     </section>
   );

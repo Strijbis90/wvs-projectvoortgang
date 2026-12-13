@@ -43,9 +43,17 @@ language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  kandidaat text;
 begin
   if new.actienummer is null or btrim(new.actienummer) = '' then
-    new.actienummer := lpad(nextval('public.idee_actienummer_seq')::text, 3, '0');
+    loop
+      kandidaat := lpad(nextval('public.idee_actienummer_seq')::text, 3, '0');
+      exit when not exists (
+        select 1 from public.ideeen where actienummer = kandidaat
+      );
+    end loop;
+    new.actienummer := kandidaat;
   end if;
   return new;
 end;

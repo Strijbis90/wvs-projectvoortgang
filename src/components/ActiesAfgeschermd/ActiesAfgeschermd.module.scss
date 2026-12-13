@@ -1,0 +1,35 @@
+@use "../../styles/variables" as *;
+
+.blok {
+  margin-top: 0.9rem;
+  padding: 1rem;
+  background: $wit;
+  border: 1px solid $rand;
+  border-left: 4px solid $blauw;
+}
+
+.balken {
+  margin-bottom: 0.85rem;
+}
+
+.balk {
+  display: block;
+  height: 0.75rem;
+  margin-bottom: 0.45rem;
+  border-radius: 4px;
+  background: $lavendel;
+  filter: blur(3px);
+}
+
+.balk:nth-child(2) {
+  width: 82%;
+}
+
+.balk:nth-child(3) {
+  width: 58%;
+}
+
+.tekst {
+  margin: 0 0 0.35rem;
+  font-weight: 700;
+}

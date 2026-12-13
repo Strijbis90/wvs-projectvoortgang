@@ -30,11 +30,23 @@ export function IdeeenProvider({ children }) {
   const { gebruiker, laden: authLaden } = useAuth();
   const [ideeen, setIdeeen] = useState([]);
   const [acties, setActies] = useState([]);
+  const [actiesLaden, setActiesLaden] = useState(false);
+  const gebruikerId = gebruiker ? gebruiker.id : null;
+  const [actieveGebruikerId, setActieveGebruikerId] = useState(gebruikerId);
   const [wachtIdeeen, setWachtIdeeen] = useState({});
   const [wachtActies, setWachtActies] = useState({});
   const [fout, setFout] = useState("");
   const [migratieBezig, setMigratieBezig] = useState(false);
   const [migratieResultaat, setMigratieResultaat] = useState(null);
+
+  if (actieveGebruikerId !== gebruikerId) {
+    setActieveGebruikerId(gebruikerId);
+
+    if (!gebruikerId) {
+      setActies([]);
+      setActiesLaden(false);
+    }
+  }
 
   useEffect(() => {
     let actief = true;
@@ -68,10 +80,12 @@ export function IdeeenProvider({ children }) {
 
     if (!gebruiker) {
       setActies([]);
+      setActiesLaden(false);
       return undefined;
     }
 
     let actief = true;
+    setActiesLaden(true);
 
     async function laden() {
       const { data, error } = await supabase.from("acties").select("*");
@@ -79,6 +93,8 @@ export function IdeeenProvider({ children }) {
       if (!actief) {
         return;
       }
+
+      setActiesLaden(false);
 
       if (error) {
         setActies([]);
@@ -334,6 +350,7 @@ export function IdeeenProvider({ children }) {
   const waarde = {
     ideeen: ideeenMetWacht,
     acties: actiesMetWacht,
+    actiesLaden,
     fout,
     migratieBezig,
     migratieResultaat,

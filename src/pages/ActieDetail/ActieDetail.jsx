@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import ActieFormulier from "../../components/ActieFormulier/ActieFormulier";
+import ActiesAfgeschermd from "../../components/ActiesAfgeschermd/ActiesAfgeschermd";
 import StatusLabel from "../../components/StatusLabel/StatusLabel";
 import { formatDatum } from "../../helpers/datum";
 import { legeActie } from "../../helpers/keuzes";
+import { useAuth } from "../../context/AuthContext";
 import { useIdeeen } from "../../context/IdeeenContext";
 import styles from "./ActieDetail.module.scss";
 
@@ -17,7 +19,9 @@ function tekstOfLeeg(waarde) {
 function ActieDetail() {
   const { id, actieId } = useParams();
   const navigate = useNavigate();
-  const { ideeen, acties, actieWijzigen, actieAfronden, actieToevoegen, actieVerwijderen } = useIdeeen();
+  const { gebruiker, laden } = useAuth();
+  const { ideeen, acties, actiesLaden, actieWijzigen, actieAfronden, actieToevoegen, actieVerwijderen } =
+    useIdeeen();
   const [bewerken, setBewerken] = useState(false);
   const [nieuweActie, setNieuweActie] = useState(false);
   const [bevestigVerwijderen, setBevestigVerwijderen] = useState(false);
@@ -28,6 +32,34 @@ function ActieDetail() {
 
   if (verwijderd) {
     return null;
+  }
+
+  if (laden || (gebruiker && actiesLaden)) {
+    return (
+      <section>
+        <h1>Actie</h1>
+        <p>Acties laden...</p>
+      </section>
+    );
+  }
+
+  if (!gebruiker) {
+    return (
+      <section>
+        <h1>Actie</h1>
+        {idee ? (
+          <p className={styles.idee}>
+            {idee.actienummer} · {idee.onderwerp}
+          </p>
+        ) : null}
+        <ActiesAfgeschermd />
+        <p>
+          <Link className={styles.terug} to={idee ? `/ideeen/${idee.id}` : "/"}>
+            {idee ? "Terug naar idee" : "Terug naar overzicht"}
+          </Link>
+        </p>
+      </section>
+    );
   }
 
   if (!idee || !actie) {

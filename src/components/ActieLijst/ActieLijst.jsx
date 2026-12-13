@@ -1,15 +1,43 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import ActieFormulier from "../ActieFormulier/ActieFormulier";
+import ActiesAfgeschermd from "../ActiesAfgeschermd/ActiesAfgeschermd";
 import StatusLabel from "../StatusLabel/StatusLabel";
 import { formatDatum } from "../../helpers/datum";
 import { legeActie } from "../../helpers/keuzes";
+import { useAuth } from "../../context/AuthContext";
 import { useIdeeen } from "../../context/IdeeenContext";
 import styles from "./ActieLijst.module.scss";
 
 function ActieLijst({ ideeId }) {
-  const { acties, actieToevoegen } = useIdeeen();
+  const { gebruiker, laden } = useAuth();
+  const { acties, actiesLaden, actieToevoegen } = useIdeeen();
   const [tonen, setTonen] = useState(false);
+
+  if (laden || (gebruiker && actiesLaden)) {
+    return (
+      <section>
+        <h2>Onderliggende acties</h2>
+        <p className={styles.leeg}>Acties laden...</p>
+      </section>
+    );
+  }
+
+  if (!gebruiker) {
+    return (
+      <section>
+        <div className={styles.kop}>
+          <div>
+            <h2>Onderliggende acties</h2>
+            <p className={styles.uitleg}>
+              Elke actie hoort bij dit idee en heeft een eigen actiehouder.
+            </p>
+          </div>
+        </div>
+        <ActiesAfgeschermd />
+      </section>
+    );
+  }
 
   const vanIdee = acties
     .filter((actie) => actie.ideeId === ideeId)

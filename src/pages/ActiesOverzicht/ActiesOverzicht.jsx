@@ -1,13 +1,16 @@
 import { Link } from "react-router-dom";
 import ActieFilterBalk from "../../components/ActieFilterBalk/ActieFilterBalk";
+import ActiesAfgeschermd from "../../components/ActiesAfgeschermd/ActiesAfgeschermd";
 import StatusLabel from "../../components/StatusLabel/StatusLabel";
 import { formatDatum } from "../../helpers/datum";
+import { useAuth } from "../../context/AuthContext";
 import { useFilters } from "../../context/FilterContext";
 import { useIdeeen } from "../../context/IdeeenContext";
 import styles from "./ActiesOverzicht.module.scss";
 
 function ActiesOverzicht() {
-  const { ideeen, acties, actieBevestigen } = useIdeeen();
+  const { gebruiker, laden } = useAuth();
+  const { ideeen, acties, actiesLaden, actieBevestigen } = useIdeeen();
   const {
     actieZoekterm,
     setActieZoekterm,
@@ -50,6 +53,25 @@ function ActiesOverzicht() {
       }
       return a.naam.localeCompare(b.naam, "nl");
     });
+
+  if (laden || (gebruiker && actiesLaden)) {
+    return (
+      <section>
+        <h1>Acties</h1>
+        <p className={styles.leeg}>Acties laden...</p>
+      </section>
+    );
+  }
+
+  if (!gebruiker) {
+    return (
+      <section>
+        <h1>Acties</h1>
+        <p className={styles.intro}>Alle onderliggende acties. Open een regel voor de details.</p>
+        <ActiesAfgeschermd />
+      </section>
+    );
+  }
 
   return (
     <section>

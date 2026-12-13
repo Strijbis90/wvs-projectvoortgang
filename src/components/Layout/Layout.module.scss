@@ -61,6 +61,15 @@
   color: $blauw;
 }
 
+.fout {
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  background: $wit;
+  color: $fout;
+  font-weight: 700;
+  border-bottom: 1px solid $lavendel;
+}
+
 .main {
   flex: 1;
   width: 100%;

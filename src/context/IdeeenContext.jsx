@@ -1,141 +1,293 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { bewaarGegevens, laadGegevens, nieuwId, volgendActienummer } from "../helpers/opslag";
+import { useAuth } from "./AuthContext";
+import { supabase } from "../lib/supabase";
+import {
+  actieNaarDatabase,
+  actieVanDatabase,
+  ideeNaarDatabase,
+  ideeVanDatabase,
+} from "../lib/rijen";
 
 const IdeeenContext = createContext(null);
 
-export function IdeeenProvider({ children }) {
-  // Data ophalen bij het laden van de pagina
-  const [gegevens, setGegevens] = useState(() => laadGegevens());
+function meldingVanFout(error) {
+  const tekst = error && error.message ? error.message : "";
 
-  // Bewaren zodra ideeën of acties wijzigen
-  useEffect(() => {
-    bewaarGegevens(gegevens);
-  }, [gegevens]);
-
-  function ideeToevoegen(invoer) {
-    const id = nieuwId();
-
-    setGegevens((huidig) => {
-      const idee = {
-        id,
-        actienummer: volgendActienummer(huidig.ideeen),
-        ...invoer,
-      };
-
-      return {
-        ...huidig,
-        ideeen: [...huidig.ideeen, idee],
-      };
-    });
-
-    return id;
+  if (
+    tekst.includes("row-level security") ||
+    tekst.includes("JWT") ||
+    error?.code === "42501" ||
+    error?.code === "PGRST301"
+  ) {
+    return "Log in om dit op te slaan. Zonder login mag je ideeën alleen bekijken.";
   }
 
-  function ideeWijzigen(id, invoer) {
-    setGegevens((huidig) => ({
-      ...huidig,
-      ideeen: huidig.ideeen.map((idee) => {
-        if (idee.id !== id) {
-          return idee;
-        }
-        const statusGewijzigd = invoer.status !== undefined && invoer.status !== idee.status;
-        return {
-          ...idee,
-          ...invoer,
-          wachtOpBevestiging: statusGewijzigd ? true : idee.wachtOpBevestiging,
-        };
-      }),
-    }));
+  return "De bewerking is niet gelukt. Probeer het opnieuw.";
+}
+
+export function IdeeenProvider({ children }) {
+  const { gebruiker, laden: authLaden } = useAuth();
+  const [ideeen, setIdeeen] = useState([]);
+  const [acties, setActies] = useState([]);
+  const [wachtIdeeen, setWachtIdeeen] = useState({});
+  const [wachtActies, setWachtActies] = useState({});
+  const [fout, setFout] = useState("");
+
+  useEffect(() => {
+    let actief = true;
+
+    async function laden() {
+      const { data, error } = await supabase.from("ideeen").select("*");
+
+      if (!actief) {
+        return;
+      }
+
+      if (error) {
+        setFout(meldingVanFout(error));
+        return;
+      }
+
+      setIdeeen((data ?? []).map(ideeVanDatabase));
+    }
+
+    laden();
+
+    return () => {
+      actief = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (authLaden) {
+      return undefined;
+    }
+
+    if (!gebruiker) {
+      setActies([]);
+      return undefined;
+    }
+
+    let actief = true;
+
+    async function laden() {
+      const { data, error } = await supabase.from("acties").select("*");
+
+      if (!actief) {
+        return;
+      }
+
+      if (error) {
+        setActies([]);
+        setFout(meldingVanFout(error));
+        return;
+      }
+
+      setActies((data ?? []).map(actieVanDatabase));
+    }
+
+    laden();
+
+    return () => {
+      actief = false;
+    };
+  }, [gebruiker, authLaden]);
+
+  function vereisLogin(melding) {
+    if (gebruiker) {
+      return true;
+    }
+
+    setFout(melding);
+    return false;
+  }
+
+  async function ideeToevoegen(invoer) {
+    if (!vereisLogin("Log in om een idee toe te voegen.")) {
+      return null;
+    }
+
+    const { data, error } = await supabase
+      .from("ideeen")
+      .insert(ideeNaarDatabase(invoer))
+      .select()
+      .single();
+
+    if (error) {
+      setFout(meldingVanFout(error));
+      return null;
+    }
+
+    setFout("");
+    setIdeeen((lijst) => [...lijst, ideeVanDatabase(data)]);
+    return data.id;
+  }
+
+  async function ideeWijzigen(id, invoer) {
+    if (!vereisLogin("Log in om een idee te wijzigen.")) {
+      return;
+    }
+
+    const huidig = ideeen.find((idee) => idee.id === id);
+
+    if (!huidig) {
+      setFout("Dit idee is niet gevonden.");
+      return;
+    }
+
+    const statusGewijzigd = invoer.status !== undefined && invoer.status !== huidig.status;
+    const rij = ideeNaarDatabase({ ...huidig, ...invoer, id });
+    delete rij.id;
+
+    const { data, error } = await supabase.from("ideeen").update(rij).eq("id", id).select().single();
+
+    if (error) {
+      setFout(meldingVanFout(error));
+      return;
+    }
+
+    setFout("");
+    setIdeeen((lijst) => lijst.map((idee) => (idee.id === id ? ideeVanDatabase(data) : idee)));
+
+    if (statusGewijzigd) {
+      setWachtIdeeen((huidigWacht) => ({ ...huidigWacht, [id]: true }));
+    }
   }
 
   function ideeBevestigen(id) {
-    setGegevens((huidig) => ({
-      ...huidig,
-      ideeen: huidig.ideeen.map((idee) => {
-        if (idee.id !== id) {
-          return idee;
-        }
-        return { ...idee, wachtOpBevestiging: false };
-      }),
-    }));
+    setWachtIdeeen((huidigWacht) => ({ ...huidigWacht, [id]: false }));
   }
 
-  function actieToevoegen(ideeId, invoer) {
-    const id = nieuwId();
+  async function ideeVerwijderen(id) {
+    if (!vereisLogin("Log in om een idee te verwijderen.")) {
+      return;
+    }
 
-    setGegevens((huidig) => ({
-      ...huidig,
-      acties: [
-        ...huidig.acties,
-        {
-          id,
-          ideeId,
-          ...invoer,
-        },
-      ],
-    }));
+    const { error } = await supabase.from("ideeen").delete().eq("id", id);
 
-    return id;
+    if (error) {
+      setFout(meldingVanFout(error));
+      return;
+    }
+
+    setFout("");
+    setIdeeen((lijst) => lijst.filter((idee) => idee.id !== id));
+    setActies((lijst) => lijst.filter((actie) => actie.ideeId !== id));
   }
 
-  function actieWijzigen(id, invoer) {
-    setGegevens((huidig) => ({
-      ...huidig,
-      acties: huidig.acties.map((actie) => {
-        if (actie.id !== id) {
-          return actie;
-        }
-        const statusGewijzigd = invoer.status !== undefined && invoer.status !== actie.status;
-        return {
-          ...actie,
-          ...invoer,
-          wachtOpBevestiging: statusGewijzigd ? true : actie.wachtOpBevestiging,
-        };
-      }),
-    }));
+  async function actieToevoegen(ideeId, invoer) {
+    if (!vereisLogin("Log in om een actie toe te voegen.")) {
+      return null;
+    }
+
+    const { data, error } = await supabase
+      .from("acties")
+      .insert(actieNaarDatabase({ ...invoer, ideeId }))
+      .select()
+      .single();
+
+    if (error) {
+      setFout(meldingVanFout(error));
+      return null;
+    }
+
+    setFout("");
+    setActies((lijst) => [...lijst, actieVanDatabase(data)]);
+    return data.id;
+  }
+
+  async function actieWijzigen(id, invoer) {
+    if (!vereisLogin("Log in om een actie te wijzigen.")) {
+      return;
+    }
+
+    const huidig = acties.find((actie) => actie.id === id);
+
+    if (!huidig) {
+      setFout("Deze actie is niet gevonden.");
+      return;
+    }
+
+    const statusGewijzigd = invoer.status !== undefined && invoer.status !== huidig.status;
+    const rij = actieNaarDatabase({ ...huidig, ...invoer, id });
+    delete rij.id;
+
+    const { data, error } = await supabase.from("acties").update(rij).eq("id", id).select().single();
+
+    if (error) {
+      setFout(meldingVanFout(error));
+      return;
+    }
+
+    setFout("");
+    setActies((lijst) => lijst.map((actie) => (actie.id === id ? actieVanDatabase(data) : actie)));
+
+    if (statusGewijzigd) {
+      setWachtActies((huidigWacht) => ({ ...huidigWacht, [id]: true }));
+    }
   }
 
   function actieBevestigen(id) {
-    setGegevens((huidig) => ({
-      ...huidig,
-      acties: huidig.acties.map((actie) => {
-        if (actie.id !== id) {
-          return actie;
-        }
-        return { ...actie, wachtOpBevestiging: false };
-      }),
-    }));
+    setWachtActies((huidigWacht) => ({ ...huidigWacht, [id]: false }));
   }
 
-  function ideeVerwijderen(id) {
-    setGegevens((huidig) => ({
-      ideeen: huidig.ideeen.filter((idee) => idee.id !== id),
-      acties: huidig.acties.filter((actie) => actie.ideeId !== id),
-    }));
+  async function actieAfronden(id) {
+    if (!vereisLogin("Log in om een actie af te ronden.")) {
+      return;
+    }
+
+    const huidig = acties.find((actie) => actie.id === id);
+
+    if (!huidig) {
+      setFout("Deze actie is niet gevonden.");
+      return;
+    }
+
+    const rij = actieNaarDatabase({ ...huidig, status: "Afgerond", id });
+    delete rij.id;
+
+    const { data, error } = await supabase.from("acties").update(rij).eq("id", id).select().single();
+
+    if (error) {
+      setFout(meldingVanFout(error));
+      return;
+    }
+
+    setFout("");
+    setActies((lijst) => lijst.map((actie) => (actie.id === id ? actieVanDatabase(data) : actie)));
+    setWachtActies((huidigWacht) => ({ ...huidigWacht, [id]: true }));
   }
 
-  function actieVerwijderen(id) {
-    setGegevens((huidig) => ({
-      ...huidig,
-      acties: huidig.acties.filter((actie) => actie.id !== id),
-    }));
+  async function actieVerwijderen(id) {
+    if (!vereisLogin("Log in om een actie te verwijderen.")) {
+      return;
+    }
+
+    const { error } = await supabase.from("acties").delete().eq("id", id);
+
+    if (error) {
+      setFout(meldingVanFout(error));
+      return;
+    }
+
+    setFout("");
+    setActies((lijst) => lijst.filter((actie) => actie.id !== id));
   }
 
-  function actieAfronden(id) {
-    setGegevens((huidig) => ({
-      ...huidig,
-      acties: huidig.acties.map((actie) => {
-        if (actie.id !== id) {
-          return actie;
-        }
-        return { ...actie, status: "Afgerond", wachtOpBevestiging: true };
-      }),
-    }));
-  }
+  const ideeenMetWacht = ideeen.map((idee) => ({
+    ...idee,
+    wachtOpBevestiging: Boolean(wachtIdeeen[idee.id]),
+  }));
+
+  const actiesMetWacht = acties.map((actie) => ({
+    ...actie,
+    wachtOpBevestiging: Boolean(wachtActies[actie.id]),
+  }));
 
   const waarde = {
-    ideeen: gegevens.ideeen,
-    acties: gegevens.acties,
+    ideeen: ideeenMetWacht,
+    acties: actiesMetWacht,
+    fout,
     ideeToevoegen,
     ideeWijzigen,
     ideeBevestigen,

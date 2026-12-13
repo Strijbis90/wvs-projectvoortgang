@@ -1,9 +1,11 @@
 import { NavLink } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useIdeeen } from "../../context/IdeeenContext";
 import styles from "./Layout.module.scss";
 
 function Layout({ children }) {
   const { gebruiker, uitloggen } = useAuth();
+  const { fout } = useIdeeen();
   return (
     <div className={styles.scherm}>
       <header className={styles.bovenbalk}>
@@ -39,6 +41,11 @@ function Layout({ children }) {
           </NavLink>
         )}
       </nav>
+      {fout ? (
+        <p className={styles.fout} role="alert">
+          {fout}
+        </p>
+      ) : null}
       <main className={styles.main}>{children}</main>
       <footer className={styles.footer}>
         <p>Werkgroep Organisatieontwikkeling Zuiveren</p>

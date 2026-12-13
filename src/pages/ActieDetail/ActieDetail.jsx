@@ -163,9 +163,11 @@ function ActieDetail() {
           beginwaarden={legeActie}
           titel="Nieuwe actie"
           submitLabel="Actie opslaan"
-          onOpslaan={(waarden) => {
-            const nieuweId = actieToevoegen(idee.id, waarden);
-            navigate(`/ideeen/${idee.id}/acties/${nieuweId}`);
+          onOpslaan={async (waarden) => {
+            const nieuweId = await actieToevoegen(idee.id, waarden);
+            if (nieuweId) {
+              navigate(`/ideeen/${idee.id}/acties/${nieuweId}`);
+            }
           }}
           onAnnuleren={() => setNieuweActie(false)}
         />

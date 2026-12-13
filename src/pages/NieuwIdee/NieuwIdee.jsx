@@ -8,9 +8,11 @@ function NieuwIdee() {
   const navigate = useNavigate();
   const { ideeToevoegen } = useIdeeen();
 
-  function opslaan(waarden) {
-    const id = ideeToevoegen(waarden);
-    navigate(`/ideeen/${id}`);
+  async function opslaan(waarden) {
+    const id = await ideeToevoegen(waarden);
+    if (id) {
+      navigate(`/ideeen/${id}`);
+    }
   }
 
   return (

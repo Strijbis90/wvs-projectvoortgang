@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useAuth } from "./AuthContext";
+import { migreerLokaleGegevens } from "../lib/migratie";
 import { supabase } from "../lib/supabase";
 import {
   actieNaarDatabase,
@@ -32,6 +33,8 @@ export function IdeeenProvider({ children }) {
   const [wachtIdeeen, setWachtIdeeen] = useState({});
   const [wachtActies, setWachtActies] = useState({});
   const [fout, setFout] = useState("");
+  const [migratieBezig, setMigratieBezig] = useState(false);
+  const [migratieResultaat, setMigratieResultaat] = useState(null);
 
   useEffect(() => {
     let actief = true;
@@ -258,6 +261,50 @@ export function IdeeenProvider({ children }) {
     setWachtActies((huidigWacht) => ({ ...huidigWacht, [id]: true }));
   }
 
+  async function verversLijsten() {
+    const ideeenResultaat = await supabase.from("ideeen").select("*");
+
+    if (!ideeenResultaat.error) {
+      setIdeeen((ideeenResultaat.data ?? []).map(ideeVanDatabase));
+    }
+
+    if (!gebruiker) {
+      return;
+    }
+
+    const actiesResultaat = await supabase.from("acties").select("*");
+
+    if (!actiesResultaat.error) {
+      setActies((actiesResultaat.data ?? []).map(actieVanDatabase));
+    }
+  }
+
+  async function lokaleGegevensMigreren() {
+    if (!vereisLogin("Log in om de lokale gegevens te migreren.")) {
+      return null;
+    }
+
+    setMigratieBezig(true);
+    setMigratieResultaat(null);
+
+    try {
+      const resultaat = await migreerLokaleGegevens(supabase);
+      setMigratieResultaat(resultaat);
+
+      if (resultaat.ideeen.ingevoegd > 0 || resultaat.acties.ingevoegd > 0) {
+        await verversLijsten();
+      }
+
+      setFout("");
+      return resultaat;
+    } catch {
+      setFout("De migratie is niet gelukt. De lokale backup is ongewijzigd.");
+      return null;
+    } finally {
+      setMigratieBezig(false);
+    }
+  }
+
   async function actieVerwijderen(id) {
     if (!vereisLogin("Log in om een actie te verwijderen.")) {
       return;
@@ -288,6 +335,9 @@ export function IdeeenProvider({ children }) {
     ideeen: ideeenMetWacht,
     acties: actiesMetWacht,
     fout,
+    migratieBezig,
+    migratieResultaat,
+    lokaleGegevensMigreren,
     ideeToevoegen,
     ideeWijzigen,
     ideeBevestigen,

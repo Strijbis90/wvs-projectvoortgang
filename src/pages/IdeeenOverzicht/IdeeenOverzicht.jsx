@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import FilterBalk from "../../components/FilterBalk/FilterBalk";
+import MigratieKnop from "../../components/MigratieKnop/MigratieKnop";
 import StatusLabel from "../../components/StatusLabel/StatusLabel";
 import { useFilters } from "../../context/FilterContext";
 import { useIdeeen } from "../../context/IdeeenContext";
@@ -136,6 +137,8 @@ function IdeeenOverzicht() {
           </table>
         </section>
       )}
+
+      <MigratieKnop />
     </section>
   );
 }

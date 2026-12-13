@@ -1,7 +1,9 @@
 import { NavLink } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import styles from "./Layout.module.scss";
 
 function Layout({ children }) {
+  const { gebruiker, uitloggen } = useAuth();
   return (
     <div className={styles.scherm}>
       <header className={styles.bovenbalk}>
@@ -22,6 +24,20 @@ function Layout({ children }) {
         >
           Acties
         </NavLink>
+        {gebruiker ? (
+          <button className={styles.uitloggen} type="button" onClick={() => uitloggen()}>
+            Uitloggen
+          </button>
+        ) : (
+          <NavLink
+            to="/inloggen"
+            className={({ isActive }) =>
+              `${isActive ? styles.actief : styles.link} ${styles.account}`
+            }
+          >
+            Inloggen
+          </NavLink>
+        )}
       </nav>
       <main className={styles.main}>{children}</main>
       <footer className={styles.footer}>

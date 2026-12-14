@@ -33,15 +33,41 @@
 }
 
 .link,
-.actief {
+.actief,
+.uitloggen {
   color: $wit;
   text-decoration: none;
   padding: 0.85rem 0.95rem;
 }
 
+.account,
+.uitloggen {
+  margin-left: auto;
+}
+
+.uitloggen {
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.uitloggen:focus-visible {
+  outline: 2px solid $wit;
+  outline-offset: -2px;
+}
+
 .actief {
   background: $wit;
   color: $blauw;
+}
+
+.fout {
+  margin: 0;
+  padding: 0.75rem 1.25rem;
+  background: $wit;
+  color: $fout;
+  font-weight: 700;
+  border-bottom: 1px solid $lavendel;
 }
 
 .main {

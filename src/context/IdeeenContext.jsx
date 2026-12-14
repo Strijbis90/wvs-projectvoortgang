@@ -1,112 +1,367 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { bewaarGegevens, laadGegevens, nieuwId, volgendActienummer } from "../helpers/opslag";
+import { useAuth } from "./AuthContext";
+import { migreerLokaleGegevens } from "../lib/migratie";
+import { supabase } from "../lib/supabase";
+import {
+  actieNaarDatabase,
+  actieVanDatabase,
+  ideeNaarDatabase,
+  ideeVanDatabase,
+} from "../lib/rijen";
 
 const IdeeenContext = createContext(null);
 
+function meldingVanFout(error) {
+  const tekst = error && error.message ? error.message : "";
+
+  if (
+    tekst.includes("row-level security") ||
+    tekst.includes("JWT") ||
+    error?.code === "42501" ||
+    error?.code === "PGRST301"
+  ) {
+    return "Log in om dit op te slaan. Zonder login mag je ideeën alleen bekijken.";
+  }
+
+  return "De bewerking is niet gelukt. Probeer het opnieuw.";
+}
+
 export function IdeeenProvider({ children }) {
-  // Data ophalen bij het laden van de pagina
-  const [gegevens, setGegevens] = useState(() => laadGegevens());
+  const { gebruiker, laden: authLaden } = useAuth();
+  const [ideeen, setIdeeen] = useState([]);
+  const [acties, setActies] = useState([]);
+  const [actiesLaden, setActiesLaden] = useState(false);
+  const gebruikerId = gebruiker ? gebruiker.id : null;
+  const [actieveGebruikerId, setActieveGebruikerId] = useState(gebruikerId);
+  const [wachtIdeeen, setWachtIdeeen] = useState({});
+  const [wachtActies, setWachtActies] = useState({});
+  const [fout, setFout] = useState("");
+  const [migratieBezig, setMigratieBezig] = useState(false);
+  const [migratieResultaat, setMigratieResultaat] = useState(null);
 
-  // Bewaren zodra ideeën of acties wijzigen
+  if (actieveGebruikerId !== gebruikerId) {
+    setActieveGebruikerId(gebruikerId);
+
+    if (!gebruikerId) {
+      setActies([]);
+      setActiesLaden(false);
+    }
+  }
+
   useEffect(() => {
-    bewaarGegevens(gegevens);
-  }, [gegevens]);
+    let actief = true;
 
-  function ideeToevoegen(invoer) {
-    const id = nieuwId();
+    async function laden() {
+      const { data, error } = await supabase.from("ideeen").select("*");
 
-    setGegevens((huidig) => {
-      const idee = {
-        id,
-        actienummer: volgendActienummer(huidig.ideeen),
-        ...invoer,
-      };
+      if (!actief) {
+        return;
+      }
 
-      return {
-        ...huidig,
-        ideeen: [...huidig.ideeen, idee],
-      };
-    });
+      if (error) {
+        setFout(meldingVanFout(error));
+        return;
+      }
 
-    return id;
+      setIdeeen((data ?? []).map(ideeVanDatabase));
+    }
+
+    laden();
+
+    return () => {
+      actief = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (authLaden) {
+      return undefined;
+    }
+
+    if (!gebruiker) {
+      setActies([]);
+      setActiesLaden(false);
+      return undefined;
+    }
+
+    let actief = true;
+    setActiesLaden(true);
+
+    async function laden() {
+      const { data, error } = await supabase.from("acties").select("*");
+
+      if (!actief) {
+        return;
+      }
+
+      setActiesLaden(false);
+
+      if (error) {
+        setActies([]);
+        setFout(meldingVanFout(error));
+        return;
+      }
+
+      setActies((data ?? []).map(actieVanDatabase));
+    }
+
+    laden();
+
+    return () => {
+      actief = false;
+    };
+  }, [gebruiker, authLaden]);
+
+  function vereisLogin(melding) {
+    if (gebruiker) {
+      return true;
+    }
+
+    setFout(melding);
+    return false;
   }
 
-  function ideeWijzigen(id, invoer) {
-    setGegevens((huidig) => ({
-      ...huidig,
-      ideeen: huidig.ideeen.map((idee) => {
-        if (idee.id !== id) {
-          return idee;
-        }
-        return { ...idee, ...invoer };
-      }),
-    }));
+  async function ideeToevoegen(invoer) {
+    if (!vereisLogin("Log in om een idee toe te voegen.")) {
+      return null;
+    }
+
+    const { data, error } = await supabase
+      .from("ideeen")
+      .insert(ideeNaarDatabase(invoer))
+      .select()
+      .single();
+
+    if (error) {
+      setFout(meldingVanFout(error));
+      return null;
+    }
+
+    setFout("");
+    setIdeeen((lijst) => [...lijst, ideeVanDatabase(data)]);
+    return data.id;
   }
 
-  function actieToevoegen(ideeId, invoer) {
-    const id = nieuwId();
+  async function ideeWijzigen(id, invoer) {
+    if (!vereisLogin("Log in om een idee te wijzigen.")) {
+      return;
+    }
 
-    setGegevens((huidig) => ({
-      ...huidig,
-      acties: [
-        ...huidig.acties,
-        {
-          id,
-          ideeId,
-          ...invoer,
-        },
-      ],
-    }));
+    const huidig = ideeen.find((idee) => idee.id === id);
 
-    return id;
+    if (!huidig) {
+      setFout("Dit idee is niet gevonden.");
+      return;
+    }
+
+    const statusGewijzigd = invoer.status !== undefined && invoer.status !== huidig.status;
+    const rij = ideeNaarDatabase({ ...huidig, ...invoer, id });
+    delete rij.id;
+
+    const { data, error } = await supabase.from("ideeen").update(rij).eq("id", id).select().single();
+
+    if (error) {
+      setFout(meldingVanFout(error));
+      return;
+    }
+
+    setFout("");
+    setIdeeen((lijst) => lijst.map((idee) => (idee.id === id ? ideeVanDatabase(data) : idee)));
+
+    if (statusGewijzigd) {
+      setWachtIdeeen((huidigWacht) => ({ ...huidigWacht, [id]: true }));
+    }
   }
 
-  function actieWijzigen(id, invoer) {
-    setGegevens((huidig) => ({
-      ...huidig,
-      acties: huidig.acties.map((actie) => {
-        if (actie.id !== id) {
-          return actie;
-        }
-        return { ...actie, ...invoer };
-      }),
-    }));
+  function ideeBevestigen(id) {
+    setWachtIdeeen((huidigWacht) => ({ ...huidigWacht, [id]: false }));
   }
 
-  function ideeVerwijderen(id) {
-    setGegevens((huidig) => ({
-      ideeen: huidig.ideeen.filter((idee) => idee.id !== id),
-      acties: huidig.acties.filter((actie) => actie.ideeId !== id),
-    }));
+  async function ideeVerwijderen(id) {
+    if (!vereisLogin("Log in om een idee te verwijderen.")) {
+      return;
+    }
+
+    const { error } = await supabase.from("ideeen").delete().eq("id", id);
+
+    if (error) {
+      setFout(meldingVanFout(error));
+      return;
+    }
+
+    setFout("");
+    setIdeeen((lijst) => lijst.filter((idee) => idee.id !== id));
+    setActies((lijst) => lijst.filter((actie) => actie.ideeId !== id));
   }
 
-  function actieVerwijderen(id) {
-    setGegevens((huidig) => ({
-      ...huidig,
-      acties: huidig.acties.filter((actie) => actie.id !== id),
-    }));
+  async function actieToevoegen(ideeId, invoer) {
+    if (!vereisLogin("Log in om een actie toe te voegen.")) {
+      return null;
+    }
+
+    const { data, error } = await supabase
+      .from("acties")
+      .insert(actieNaarDatabase({ ...invoer, ideeId }))
+      .select()
+      .single();
+
+    if (error) {
+      setFout(meldingVanFout(error));
+      return null;
+    }
+
+    setFout("");
+    setActies((lijst) => [...lijst, actieVanDatabase(data)]);
+    return data.id;
   }
 
-  function actieAfronden(id) {
-    setGegevens((huidig) => ({
-      ...huidig,
-      acties: huidig.acties.map((actie) => {
-        if (actie.id !== id) {
-          return actie;
-        }
-        return { ...actie, status: "Afgerond" };
-      }),
-    }));
+  async function actieWijzigen(id, invoer) {
+    if (!vereisLogin("Log in om een actie te wijzigen.")) {
+      return;
+    }
+
+    const huidig = acties.find((actie) => actie.id === id);
+
+    if (!huidig) {
+      setFout("Deze actie is niet gevonden.");
+      return;
+    }
+
+    const statusGewijzigd = invoer.status !== undefined && invoer.status !== huidig.status;
+    const rij = actieNaarDatabase({ ...huidig, ...invoer, id });
+    delete rij.id;
+
+    const { data, error } = await supabase.from("acties").update(rij).eq("id", id).select().single();
+
+    if (error) {
+      setFout(meldingVanFout(error));
+      return;
+    }
+
+    setFout("");
+    setActies((lijst) => lijst.map((actie) => (actie.id === id ? actieVanDatabase(data) : actie)));
+
+    if (statusGewijzigd) {
+      setWachtActies((huidigWacht) => ({ ...huidigWacht, [id]: true }));
+    }
   }
+
+  function actieBevestigen(id) {
+    setWachtActies((huidigWacht) => ({ ...huidigWacht, [id]: false }));
+  }
+
+  async function actieAfronden(id) {
+    if (!vereisLogin("Log in om een actie af te ronden.")) {
+      return;
+    }
+
+    const huidig = acties.find((actie) => actie.id === id);
+
+    if (!huidig) {
+      setFout("Deze actie is niet gevonden.");
+      return;
+    }
+
+    const rij = actieNaarDatabase({ ...huidig, status: "Afgerond", id });
+    delete rij.id;
+
+    const { data, error } = await supabase.from("acties").update(rij).eq("id", id).select().single();
+
+    if (error) {
+      setFout(meldingVanFout(error));
+      return;
+    }
+
+    setFout("");
+    setActies((lijst) => lijst.map((actie) => (actie.id === id ? actieVanDatabase(data) : actie)));
+    setWachtActies((huidigWacht) => ({ ...huidigWacht, [id]: true }));
+  }
+
+  async function verversLijsten() {
+    const ideeenResultaat = await supabase.from("ideeen").select("*");
+
+    if (!ideeenResultaat.error) {
+      setIdeeen((ideeenResultaat.data ?? []).map(ideeVanDatabase));
+    }
+
+    if (!gebruiker) {
+      return;
+    }
+
+    const actiesResultaat = await supabase.from("acties").select("*");
+
+    if (!actiesResultaat.error) {
+      setActies((actiesResultaat.data ?? []).map(actieVanDatabase));
+    }
+  }
+
+  async function lokaleGegevensMigreren() {
+    if (!vereisLogin("Log in om de lokale gegevens te migreren.")) {
+      return null;
+    }
+
+    setMigratieBezig(true);
+    setMigratieResultaat(null);
+
+    try {
+      const resultaat = await migreerLokaleGegevens(supabase);
+      setMigratieResultaat(resultaat);
+
+      if (resultaat.ideeen.ingevoegd > 0 || resultaat.acties.ingevoegd > 0) {
+        await verversLijsten();
+      }
+
+      setFout("");
+      return resultaat;
+    } catch {
+      setFout("De migratie is niet gelukt. De lokale backup is ongewijzigd.");
+      return null;
+    } finally {
+      setMigratieBezig(false);
+    }
+  }
+
+  async function actieVerwijderen(id) {
+    if (!vereisLogin("Log in om een actie te verwijderen.")) {
+      return;
+    }
+
+    const { error } = await supabase.from("acties").delete().eq("id", id);
+
+    if (error) {
+      setFout(meldingVanFout(error));
+      return;
+    }
+
+    setFout("");
+    setActies((lijst) => lijst.filter((actie) => actie.id !== id));
+  }
+
+  const ideeenMetWacht = ideeen.map((idee) => ({
+    ...idee,
+    wachtOpBevestiging: Boolean(wachtIdeeen[idee.id]),
+  }));
+
+  const actiesMetWacht = acties.map((actie) => ({
+    ...actie,
+    wachtOpBevestiging: Boolean(wachtActies[actie.id]),
+  }));
 
   const waarde = {
-    ideeen: gegevens.ideeen,
-    acties: gegevens.acties,
+    ideeen: ideeenMetWacht,
+    acties: actiesMetWacht,
+    actiesLaden,
+    fout,
+    migratieBezig,
+    migratieResultaat,
+    lokaleGegevensMigreren,
     ideeToevoegen,
     ideeWijzigen,
+    ideeBevestigen,
     ideeVerwijderen,
     actieToevoegen,
     actieWijzigen,
+    actieBevestigen,
     actieAfronden,
     actieVerwijderen,
   };

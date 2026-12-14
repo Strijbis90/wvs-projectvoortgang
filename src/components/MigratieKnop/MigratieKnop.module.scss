@@ -1,0 +1,44 @@
+@use "../../styles/variables" as *;
+
+.blok {
+  margin-top: 2rem;
+  padding: 1rem;
+  background: $wit;
+  border: 1px solid $rand;
+}
+
+.tekst {
+  margin: 0.4rem 0 0.9rem;
+}
+
+.knop {
+  background: $blauw;
+  color: $wit;
+  border: 0;
+  border-radius: 4px;
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+}
+
+.knop:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.knop:focus-visible {
+  outline: 2px solid $link;
+  outline-offset: 2px;
+}
+
+.resultaat {
+  margin-top: 0.9rem;
+}
+
+.resultaat p {
+  margin: 0.35rem 0;
+}
+
+.lijst {
+  margin: 0.6rem 0 0;
+  padding-left: 1.2rem;
+}

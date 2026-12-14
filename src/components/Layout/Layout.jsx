@@ -26,6 +26,12 @@ function Layout({ children }) {
         >
           Acties
         </NavLink>
+        <NavLink
+          to="/ruwe-data"
+          className={({ isActive }) => (isActive ? styles.actief : styles.link)}
+        >
+          Ruwe data
+        </NavLink>
         {gebruiker ? (
           <button className={styles.uitloggen} type="button" onClick={() => uitloggen()}>
             Uitloggen

@@ -23,6 +23,10 @@ function meldingVanFout(error) {
     return "Log in om dit op te slaan. Zonder login mag je ideeën alleen bekijken.";
   }
 
+  if (tekst.includes("voortgang")) {
+    return "De voortgang kon niet worden opgeslagen. De nieuwe kolommen staan nog niet in Supabase.";
+  }
+
   return "De bewerking is niet gelukt. Probeer het opnieuw.";
 }
 
@@ -144,14 +148,14 @@ export function IdeeenProvider({ children }) {
 
   async function ideeWijzigen(id, invoer) {
     if (!vereisLogin("Log in om een idee te wijzigen.")) {
-      return;
+      return false;
     }
 
     const huidig = ideeen.find((idee) => idee.id === id);
 
     if (!huidig) {
       setFout("Dit idee is niet gevonden.");
-      return;
+      return false;
     }
 
     const statusGewijzigd = invoer.status !== undefined && invoer.status !== huidig.status;
@@ -162,7 +166,7 @@ export function IdeeenProvider({ children }) {
 
     if (error) {
       setFout(meldingVanFout(error));
-      return;
+      return false;
     }
 
     setFout("");
@@ -171,6 +175,8 @@ export function IdeeenProvider({ children }) {
     if (statusGewijzigd) {
       setWachtIdeeen((huidigWacht) => ({ ...huidigWacht, [id]: true }));
     }
+
+    return true;
   }
 
   function ideeBevestigen(id) {

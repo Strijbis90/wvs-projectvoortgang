@@ -52,6 +52,8 @@ function ideeBlok(idee, acties) {
     `Status: ${veld(idee.status)}`,
     `Prioriteit: ${veld(idee.prioriteit)}`,
     `Planning: ${veld(idee.planning)}`,
+    `Voortgang: ${idee.voortgang ?? 0}%`,
+    `Voortgangstoelichting: ${veld(idee.voortgangToelichting)}`,
     "",
     actiesBlok(acties),
   ].join("\n");

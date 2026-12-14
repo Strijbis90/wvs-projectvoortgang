@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import ActieLijst from "../../components/ActieLijst/ActieLijst";
 import IdeeFormulier from "../../components/IdeeFormulier/IdeeFormulier";
 import StatusLabel from "../../components/StatusLabel/StatusLabel";
+import VoortgangInstellen from "../../components/VoortgangInstellen/VoortgangInstellen";
+import { useAuth } from "../../context/AuthContext";
 import { useIdeeen } from "../../context/IdeeenContext";
 import styles from "./IdeeDetail.module.scss";
 
@@ -16,6 +18,7 @@ function tekstOfLeeg(waarde) {
 function IdeeDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { gebruiker } = useAuth();
   const { ideeen, ideeWijzigen, ideeVerwijderen } = useIdeeen();
   const [bewerken, setBewerken] = useState(false);
   const [bevestigVerwijderen, setBevestigVerwijderen] = useState(false);
@@ -112,6 +115,12 @@ function IdeeDetail() {
           </section>
         </>
       )}
+
+      <VoortgangInstellen
+        idee={idee}
+        magWijzigen={Boolean(gebruiker)}
+        onOpslaan={(waarden) => ideeWijzigen(idee.id, waarden)}
+      />
 
       <ActieLijst ideeId={idee.id} />
 

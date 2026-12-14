@@ -16,7 +16,10 @@ create table public.ideeen (
     check (status in ('Nieuw', 'In uitvoering', 'Geparkeerd', 'Afgerond')),
   prioriteit text not null default 'Normaal'
     check (prioriteit in ('Laag', 'Normaal', 'Hoog')),
-  planning text not null default ''
+  planning text not null default '',
+  voortgang integer not null default 0
+    check (voortgang between 0 and 100),
+  voortgang_toelichting text not null default ''
 );
 
 create table public.acties (

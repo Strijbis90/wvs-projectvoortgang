@@ -1,7 +1,9 @@
+import { begrensVoortgang } from "../helpers/voortgang";
+
 // Supabase gebruikt snake_case. De app blijft camelCase gebruiken.
 
 export function ideeVanDatabase(rij) {
-  return {
+  const idee = {
     id: rij.id,
     actienummer: rij.actienummer,
     onderwerp: rij.onderwerp,
@@ -14,6 +16,16 @@ export function ideeVanDatabase(rij) {
     prioriteit: rij.prioriteit,
     planning: rij.planning,
   };
+
+  if (Object.prototype.hasOwnProperty.call(rij, "voortgang")) {
+    idee.voortgang = begrensVoortgang(rij.voortgang);
+  }
+
+  if (Object.prototype.hasOwnProperty.call(rij, "voortgang_toelichting")) {
+    idee.voortgangToelichting = rij.voortgang_toelichting ?? "";
+  }
+
+  return idee;
 }
 
 export function ideeNaarDatabase(idee) {
@@ -28,6 +40,14 @@ export function ideeNaarDatabase(idee) {
     prioriteit: idee.prioriteit,
     planning: idee.planning ?? "",
   };
+
+  if (idee.voortgang !== undefined) {
+    rij.voortgang = begrensVoortgang(idee.voortgang);
+  }
+
+  if (idee.voortgangToelichting !== undefined) {
+    rij.voortgang_toelichting = idee.voortgangToelichting ?? "";
+  }
 
   if (idee.id) {
     rij.id = idee.id;

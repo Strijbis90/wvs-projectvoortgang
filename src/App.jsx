@@ -6,6 +6,7 @@ import IdeeenOverzicht from "./pages/IdeeenOverzicht/IdeeenOverzicht";
 import IdeeDetail from "./pages/IdeeDetail/IdeeDetail";
 import Inloggen from "./pages/Inloggen/Inloggen";
 import NieuwIdee from "./pages/NieuwIdee/NieuwIdee";
+import RuweData from "./pages/RuweData/RuweData";
 
 function App() {
   return (
@@ -13,6 +14,7 @@ function App() {
       <Routes>
         <Route path="/" element={<IdeeenOverzicht />} />
         <Route path="/acties" element={<ActiesOverzicht />} />
+        <Route path="/ruwe-data" element={<RuweData />} />
         <Route path="/nieuw" element={<NieuwIdee />} />
         <Route path="/inloggen" element={<Inloggen />} />
         <Route path="/ideeen/:id" element={<IdeeDetail />} />

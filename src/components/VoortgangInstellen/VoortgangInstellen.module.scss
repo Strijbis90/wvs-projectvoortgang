@@ -1,0 +1,105 @@
+@use "../../styles/variables" as *;
+
+.blok {
+  background: $wit;
+  border: 1px solid $lavendel;
+  padding: 1.15rem 1.25rem 1.3rem;
+  margin-top: 1rem;
+}
+
+.formulier {
+  margin-top: 0.9rem;
+}
+
+.regel {
+  display: grid;
+  grid-template-columns: 8rem 1fr 5rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.veld {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.9rem;
+}
+
+.label {
+  font-weight: 700;
+  color: $blauw;
+}
+
+.schuif {
+  width: 100%;
+  accent-color: $groen;
+}
+
+.getal,
+.tekstvak {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid $rand;
+  border-radius: 4px;
+  background: $wit;
+  color: $tekst;
+}
+
+.tekstvak {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.schuif:focus-visible,
+.getal:focus-visible,
+.tekstvak:focus-visible,
+.opslaan:focus-visible {
+  outline: 2px solid $link;
+  outline-offset: 2px;
+}
+
+.opslaan {
+  margin-top: 1rem;
+  background: $blauw;
+  color: $wit;
+  border: 1px solid $blauw;
+  border-radius: 4px;
+  padding: 0.65rem 1.05rem;
+  cursor: pointer;
+}
+
+.opslaan:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.melding {
+  margin-top: 0.75rem;
+  color: $groen;
+  font-weight: 700;
+}
+
+.leesLabel {
+  margin-top: 0.9rem;
+  font-weight: 700;
+  color: $blauw;
+}
+
+.toelichting {
+  margin-top: 0.3rem;
+  white-space: pre-wrap;
+}
+
+.login {
+  margin-top: 0.7rem;
+}
+
+@media (max-width: 700px) {
+  .regel {
+    grid-template-columns: 1fr 5rem;
+  }
+
+  .label {
+    grid-column: 1 / -1;
+  }
+}

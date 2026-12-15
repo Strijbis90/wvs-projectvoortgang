@@ -1,0 +1,50 @@
+@use "../../styles/variables" as *;
+
+.intro {
+  margin-top: 0.4rem;
+}
+
+.leeg {
+  margin-top: 0.5rem;
+}
+
+.knop {
+  margin-top: 1rem;
+  background: $blauw;
+  color: $wit;
+  border: 0;
+  border-radius: 4px;
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+}
+
+.knop:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.knop:focus-visible {
+  outline: 2px solid $link;
+  outline-offset: 2px;
+}
+
+.melding {
+  margin-top: 0.75rem;
+  color: $groen;
+  font-weight: 700;
+}
+
+.fout {
+  margin-top: 0.75rem;
+  color: $fout;
+  font-weight: 700;
+}
+
+.tekst {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: $wit;
+  border: 1px solid $rand;
+  white-space: pre-wrap;
+  font-family: $font-tekst;
+}

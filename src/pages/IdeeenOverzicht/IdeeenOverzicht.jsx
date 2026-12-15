@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import FilterBalk from "../../components/FilterBalk/FilterBalk";
 import MigratieKnop from "../../components/MigratieKnop/MigratieKnop";
 import StatusLabel from "../../components/StatusLabel/StatusLabel";
+import VoortgangBalk from "../../components/VoortgangBalk/VoortgangBalk";
 import { useFilters } from "../../context/FilterContext";
 import { useIdeeen } from "../../context/IdeeenContext";
 import styles from "./IdeeenOverzicht.module.scss";
@@ -66,6 +67,7 @@ function IdeeenOverzicht() {
               <th scope="col">Actienummer</th>
               <th scope="col">Onderwerp</th>
               <th scope="col">Status</th>
+              <th scope="col">Voortgang</th>
               <th scope="col">Prioriteit</th>
               <th scope="col">Aangeleverd door</th>
             </tr>
@@ -83,6 +85,9 @@ function IdeeenOverzicht() {
                 </td>
                 <td data-label="Status">
                   <StatusLabel status={idee.status} />
+                </td>
+                <td data-label="Voortgang">
+                  <VoortgangBalk percentage={idee.voortgang} />
                 </td>
                 <td data-label="Prioriteit">{idee.prioriteit}</td>
                 <td data-label="Aangeleverd door">{idee.eigenaar}</td>

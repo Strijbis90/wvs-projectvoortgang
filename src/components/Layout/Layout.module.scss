@@ -10,20 +10,15 @@
   background: $wit;
   padding: 1.15rem 1.5rem 1rem;
   border-bottom: 1px solid $lavendel;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
 }
 
-.organisatie {
-  color: $blauw;
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.titel {
-  font-family: $font-kop;
-  color: $blauw;
-  font-size: 1.7rem;
-  margin-top: 0.15rem;
+.logo {
+  height: 3.1rem;
+  width: auto;
+  flex-shrink: 0;
 }
 
 .nav {

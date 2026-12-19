@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import ActieFilterBalk from "../../components/ActieFilterBalk/ActieFilterBalk";
 import ActiesAfgeschermd from "../../components/ActiesAfgeschermd/ActiesAfgeschermd";
 import StatusLabel from "../../components/StatusLabel/StatusLabel";
-import { formatDatum } from "../../helpers/datum";
 import { useAuth } from "../../context/AuthContext";
 import { useFilters } from "../../context/FilterContext";
 import { useIdeeen } from "../../context/IdeeenContext";
@@ -97,7 +96,7 @@ function ActiesOverzicht() {
               <th scope="col">Actienaam</th>
               <th scope="col">Idee</th>
               <th scope="col">Actiehouder</th>
-              <th scope="col">Deadline</th>
+              <th scope="col">Informatiehouder</th>
               <th scope="col">Status</th>
             </tr>
           </thead>
@@ -115,7 +114,7 @@ function ActiesOverzicht() {
                   </td>
                   <td data-label="Idee">{ideeTekst}</td>
                   <td data-label="Actiehouder">{actie.actiehouder}</td>
-                  <td data-label="Deadline">{formatDatum(actie.deadline)}</td>
+                  <td data-label="Informatiehouder">{actie.informatiehouder || "Niet ingevuld"}</td>
                   <td data-label="Status">
                     <StatusLabel status={actie.status} />
                   </td>

@@ -87,6 +87,8 @@ function IdeeDetail() {
               <dd className={styles.waarde}>{idee.eigenaar}</dd>
               <dt className={styles.term}>Actiehouder</dt>
               <dd className={styles.waarde}>{tekstOfLeeg(idee.actiehouder)}</dd>
+              <dt className={styles.term}>Informatiehouder</dt>
+              <dd className={styles.waarde}>{tekstOfLeeg(idee.informatiehouder)}</dd>
             </dl>
           </section>
 
@@ -109,8 +111,6 @@ function IdeeDetail() {
               </dd>
               <dt className={styles.term}>Prioriteit</dt>
               <dd>{idee.prioriteit}</dd>
-              <dt className={styles.term}>Planning</dt>
-              <dd className={styles.waarde}>{tekstOfLeeg(idee.planning)}</dd>
             </dl>
           </section>
         </>

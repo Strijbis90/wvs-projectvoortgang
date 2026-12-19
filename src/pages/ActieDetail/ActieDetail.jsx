@@ -3,7 +3,6 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import ActieFormulier from "../../components/ActieFormulier/ActieFormulier";
 import ActiesAfgeschermd from "../../components/ActiesAfgeschermd/ActiesAfgeschermd";
 import StatusLabel from "../../components/StatusLabel/StatusLabel";
-import { formatDatum } from "../../helpers/datum";
 import { legeActie } from "../../helpers/keuzes";
 import { useAuth } from "../../context/AuthContext";
 import { useIdeeen } from "../../context/IdeeenContext";
@@ -126,16 +125,12 @@ function ActieDetail() {
             <dd className={styles.waarde}>{tekstOfLeeg(actie.toelichting)}</dd>
             <dt className={styles.term}>Actiehouder</dt>
             <dd className={styles.waarde}>{actie.actiehouder}</dd>
-            <dt className={styles.term}>Deadline</dt>
-            <dd>{formatDatum(actie.deadline)}</dd>
+            <dt className={styles.term}>Informatiehouder</dt>
+            <dd className={styles.waarde}>{tekstOfLeeg(actie.informatiehouder)}</dd>
             <dt className={styles.term}>Status</dt>
             <dd>
               <StatusLabel status={actie.status} />
             </dd>
-            <dt className={styles.term}>Eerstvolgende stap</dt>
-            <dd className={styles.waarde}>{tekstOfLeeg(actie.volgendeStap)}</dd>
-            <dt className={styles.term}>Opmerkingen</dt>
-            <dd className={styles.waarde}>{tekstOfLeeg(actie.opmerkingen)}</dd>
           </dl>
           <div className={styles.knoppen}>
             {actie.status === "Afgerond" ? null : (

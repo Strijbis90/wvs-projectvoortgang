@@ -25,6 +25,10 @@ export function ideeVanDatabase(rij) {
     idee.voortgangToelichting = rij.voortgang_toelichting ?? "";
   }
 
+  if (Object.prototype.hasOwnProperty.call(rij, "informatiehouder")) {
+    idee.informatiehouder = rij.informatiehouder ?? "";
+  }
+
   return idee;
 }
 
@@ -49,6 +53,10 @@ export function ideeNaarDatabase(idee) {
     rij.voortgang_toelichting = idee.voortgangToelichting ?? "";
   }
 
+  if (idee.informatiehouder !== undefined) {
+    rij.informatiehouder = idee.informatiehouder ?? "";
+  }
+
   if (idee.id) {
     rij.id = idee.id;
   }
@@ -61,7 +69,7 @@ export function ideeNaarDatabase(idee) {
 }
 
 export function actieVanDatabase(rij) {
-  return {
+  const actie = {
     id: rij.id,
     ideeId: rij.idee_id,
     naam: rij.naam,
@@ -72,6 +80,12 @@ export function actieVanDatabase(rij) {
     volgendeStap: rij.volgende_stap,
     opmerkingen: rij.opmerkingen,
   };
+
+  if (Object.prototype.hasOwnProperty.call(rij, "informatiehouder")) {
+    actie.informatiehouder = rij.informatiehouder ?? "";
+  }
+
+  return actie;
 }
 
 export function actieNaarDatabase(actie) {
@@ -85,6 +99,10 @@ export function actieNaarDatabase(actie) {
     volgende_stap: actie.volgendeStap ?? "",
     opmerkingen: actie.opmerkingen ?? "",
   };
+
+  if (actie.informatiehouder !== undefined) {
+    rij.informatiehouder = actie.informatiehouder ?? "";
+  }
 
   if (actie.id) {
     rij.id = actie.id;

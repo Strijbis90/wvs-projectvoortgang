@@ -27,6 +27,10 @@ function meldingVanFout(error) {
     return "De voortgang kon niet worden opgeslagen. De nieuwe kolommen staan nog niet in Supabase.";
   }
 
+  if (tekst.includes("informatiehouder")) {
+    return "De informatiehouder kon niet worden opgeslagen. De nieuwe kolom staat nog niet in Supabase.";
+  }
+
   return "De bewerking is niet gelukt. Probeer het opnieuw.";
 }
 

@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import ActieFormulier from "../ActieFormulier/ActieFormulier";
 import ActiesAfgeschermd from "../ActiesAfgeschermd/ActiesAfgeschermd";
 import StatusLabel from "../StatusLabel/StatusLabel";
-import { formatDatum } from "../../helpers/datum";
 import { legeActie } from "../../helpers/keuzes";
 import { useAuth } from "../../context/AuthContext";
 import { useIdeeen } from "../../context/IdeeenContext";
@@ -41,18 +40,7 @@ function ActieLijst({ ideeId }) {
 
   const vanIdee = acties
     .filter((actie) => actie.ideeId === ideeId)
-    .sort((a, b) => {
-      if (a.deadline === b.deadline) {
-        return a.naam.localeCompare(b.naam, "nl");
-      }
-      if (a.deadline === "") {
-        return 1;
-      }
-      if (b.deadline === "") {
-        return -1;
-      }
-      return a.deadline.localeCompare(b.deadline);
-    });
+    .sort((a, b) => a.naam.localeCompare(b.naam, "nl"));
 
   function opslaan(waarden) {
     actieToevoegen(ideeId, waarden);
@@ -83,7 +71,7 @@ function ActieLijst({ ideeId }) {
             <tr>
               <th scope="col">Actienaam</th>
               <th scope="col">Actiehouder</th>
-              <th scope="col">Deadline</th>
+              <th scope="col">Informatiehouder</th>
               <th scope="col">Status</th>
             </tr>
           </thead>
@@ -96,7 +84,7 @@ function ActieLijst({ ideeId }) {
                   </Link>
                 </td>
                 <td data-label="Actiehouder">{actie.actiehouder}</td>
-                <td data-label="Deadline">{formatDatum(actie.deadline)}</td>
+                <td data-label="Informatiehouder">{actie.informatiehouder || "Niet ingevuld"}</td>
                 <td data-label="Status">
                   <StatusLabel status={actie.status} />
                 </td>

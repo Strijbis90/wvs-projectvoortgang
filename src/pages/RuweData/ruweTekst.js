@@ -1,23 +1,10 @@
-import { formatDatum } from "../../helpers/datum";
-
 function veld(waarde) {
   const tekst = waarde == null ? "" : String(waarde).trim();
   return tekst === "" ? "Niet ingevuld" : tekst;
 }
 
 function sorteerActies(acties) {
-  return [...acties].sort((a, b) => {
-    if (a.deadline === b.deadline) {
-      return a.naam.localeCompare(b.naam, "nl");
-    }
-    if (a.deadline === "") {
-      return 1;
-    }
-    if (b.deadline === "") {
-      return -1;
-    }
-    return a.deadline.localeCompare(b.deadline);
-  });
+  return [...acties].sort((a, b) => a.naam.localeCompare(b.naam, "nl"));
 }
 
 function actieBlok(actie) {
@@ -25,10 +12,8 @@ function actieBlok(actie) {
     `- Naam: ${veld(actie.naam)}`,
     `  Toelichting: ${veld(actie.toelichting)}`,
     `  Actiehouder: ${veld(actie.actiehouder)}`,
-    `  Deadline: ${formatDatum(actie.deadline)}`,
+    `  Informatiehouder: ${veld(actie.informatiehouder)}`,
     `  Status: ${veld(actie.status)}`,
-    `  Volgende stap: ${veld(actie.volgendeStap)}`,
-    `  Opmerkingen: ${veld(actie.opmerkingen)}`,
   ].join("\n");
 }
 

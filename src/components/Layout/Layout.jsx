@@ -9,8 +9,11 @@ function Layout({ children }) {
   return (
     <div className={styles.scherm}>
       <header className={styles.bovenbalk}>
-        <p className={styles.organisatie}>Waterschap Vechtstromen</p>
-        <p className={styles.titel}>Organisatieontwikkeling Zuiveren</p>
+        <img
+          className={styles.logo}
+          src="/logo-vechtstromen.svg"
+          alt="Waterschap Vechtstromen"
+        />
       </header>
       <nav className={styles.nav} aria-label="Hoofdmenu">
         <NavLink

@@ -10,6 +10,7 @@ create table public.ideeen (
   toelichting text not null default '',
   eigenaar text not null,
   actiehouder text not null default '',
+  informatiehouder text not null default '',
   winst text not null default '',
   obstakels text not null default '',
   status text not null default 'Nieuw'
@@ -28,6 +29,7 @@ create table public.acties (
   naam text not null,
   toelichting text not null default '',
   actiehouder text not null,
+  informatiehouder text not null default '',
   deadline date,
   status text not null default 'Open'
     check (status in ('Open', 'Bezig', 'Afgerond')),

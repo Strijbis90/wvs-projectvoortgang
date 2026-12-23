@@ -6,14 +6,12 @@ import styles from "./VoortgangInstellen.module.scss";
 
 function VoortgangInstellen({ idee, magWijzigen, onOpslaan }) {
   const [percentage, setPercentage] = useState(begrensVoortgang(idee.voortgang));
-  const [toelichting, setToelichting] = useState(idee.voortgangToelichting ?? "");
   const [bezig, setBezig] = useState(false);
   const [melding, setMelding] = useState("");
 
   useEffect(() => {
     setPercentage(begrensVoortgang(idee.voortgang));
-    setToelichting(idee.voortgangToelichting ?? "");
-  }, [idee.id, idee.voortgang, idee.voortgangToelichting]);
+  }, [idee.id, idee.voortgang]);
 
   function wijzigPercentage(waarde) {
     setMelding("");
@@ -27,7 +25,6 @@ function VoortgangInstellen({ idee, magWijzigen, onOpslaan }) {
 
     const gelukt = await onOpslaan({
       voortgang: begrensVoortgang(percentage),
-      voortgangToelichting: toelichting.trim(),
     });
 
     setBezig(false);
@@ -69,20 +66,6 @@ function VoortgangInstellen({ idee, magWijzigen, onOpslaan }) {
               onChange={(event) => wijzigPercentage(event.target.value)}
             />
           </div>
-          <div className={styles.veld}>
-            <label className={styles.label} htmlFor="voortgang-toelichting">
-              Toelichting op de voortgang
-            </label>
-            <textarea
-              className={styles.tekstvak}
-              id="voortgang-toelichting"
-              value={toelichting}
-              onChange={(event) => {
-                setMelding("");
-                setToelichting(event.target.value);
-              }}
-            />
-          </div>
           <button className={styles.opslaan} type="submit" disabled={bezig}>
             {bezig ? "Bezig met opslaan..." : "Voortgang opslaan"}
           </button>
@@ -93,13 +76,9 @@ function VoortgangInstellen({ idee, magWijzigen, onOpslaan }) {
           ) : null}
         </form>
       ) : (
-        <>
-          <p className={styles.leesLabel}>Toelichting op de voortgang</p>
-          <p className={styles.toelichting}>{toelichting.trim() === "" ? "Niet ingevuld" : toelichting}</p>
-          <p className={styles.login}>
-            <Link to="/inloggen">Log in</Link> om de voortgang te wijzigen.
-          </p>
-        </>
+        <p className={styles.login}>
+          <Link to="/inloggen">Log in</Link> om de voortgang te wijzigen.
+        </p>
       )}
     </section>
   );

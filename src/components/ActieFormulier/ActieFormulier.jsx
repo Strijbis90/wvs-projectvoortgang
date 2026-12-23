@@ -6,10 +6,8 @@ function ActieFormulier({ beginwaarden, onOpslaan, onAnnuleren, submitLabel, tit
   const [naam, setNaam] = useState(beginwaarden.naam);
   const [toelichting, setToelichting] = useState(beginwaarden.toelichting);
   const [actiehouder, setActiehouder] = useState(beginwaarden.actiehouder);
-  const [deadline, setDeadline] = useState(beginwaarden.deadline);
+  const [informatiehouder, setInformatiehouder] = useState(beginwaarden.informatiehouder || "");
   const [status, setStatus] = useState(beginwaarden.status);
-  const [volgendeStap, setVolgendeStap] = useState(beginwaarden.volgendeStap);
-  const [opmerkingen, setOpmerkingen] = useState(beginwaarden.opmerkingen);
   const [fout, setFout] = useState("");
 
   function verwerkSubmit(event) {
@@ -24,10 +22,8 @@ function ActieFormulier({ beginwaarden, onOpslaan, onAnnuleren, submitLabel, tit
       naam: naam.trim(),
       toelichting: toelichting.trim(),
       actiehouder: actiehouder.trim(),
-      deadline,
+      informatiehouder: informatiehouder.trim(),
       status,
-      volgendeStap: volgendeStap.trim(),
-      opmerkingen: opmerkingen.trim(),
     });
   }
 
@@ -80,15 +76,15 @@ function ActieFormulier({ beginwaarden, onOpslaan, onAnnuleren, submitLabel, tit
           />
         </div>
         <div className={styles.veld}>
-          <label className={styles.label} htmlFor="actie-deadline">
-            Deadline
+          <label className={styles.label} htmlFor="actie-informatiehouder">
+            Informatiehouder
           </label>
           <input
             className={styles.invoer}
-            id="actie-deadline"
-            type="date"
-            value={deadline}
-            onChange={(event) => setDeadline(event.target.value)}
+            id="actie-informatiehouder"
+            type="text"
+            value={informatiehouder}
+            onChange={(event) => setInformatiehouder(event.target.value)}
           />
         </div>
       </div>
@@ -109,31 +105,6 @@ function ActieFormulier({ beginwaarden, onOpslaan, onAnnuleren, submitLabel, tit
             </option>
           ))}
         </select>
-      </div>
-
-      <div className={styles.veld}>
-        <label className={styles.label} htmlFor="actie-stap">
-          Eerstvolgende concrete stap
-        </label>
-        <input
-          className={styles.invoer}
-          id="actie-stap"
-          type="text"
-          value={volgendeStap}
-          onChange={(event) => setVolgendeStap(event.target.value)}
-        />
-      </div>
-
-      <div className={styles.veld}>
-        <label className={styles.label} htmlFor="actie-opmerkingen">
-          Opmerkingen en voortgang
-        </label>
-        <textarea
-          className={styles.tekstvak}
-          id="actie-opmerkingen"
-          value={opmerkingen}
-          onChange={(event) => setOpmerkingen(event.target.value)}
-        />
       </div>
 
       <div className={styles.knoppen}>

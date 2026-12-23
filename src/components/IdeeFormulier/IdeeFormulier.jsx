@@ -7,11 +7,11 @@ function IdeeFormulier({ beginwaarden, onOpslaan, onAnnuleren, submitLabel, tite
   const [toelichting, setToelichting] = useState(beginwaarden.toelichting);
   const [eigenaar, setEigenaar] = useState(beginwaarden.eigenaar);
   const [actiehouder, setActiehouder] = useState(beginwaarden.actiehouder || "");
+  const [informatiehouder, setInformatiehouder] = useState(beginwaarden.informatiehouder || "");
   const [winst, setWinst] = useState(beginwaarden.winst);
   const [obstakels, setObstakels] = useState(beginwaarden.obstakels);
   const [status, setStatus] = useState(beginwaarden.status);
   const [prioriteit, setPrioriteit] = useState(beginwaarden.prioriteit);
-  const [planning, setPlanning] = useState(beginwaarden.planning);
   const [fout, setFout] = useState("");
 
   function verwerkSubmit(event) {
@@ -27,11 +27,11 @@ function IdeeFormulier({ beginwaarden, onOpslaan, onAnnuleren, submitLabel, tite
       toelichting: toelichting.trim(),
       eigenaar: eigenaar.trim(),
       actiehouder: actiehouder.trim(),
+      informatiehouder: informatiehouder.trim(),
       winst: winst.trim(),
       obstakels: obstakels.trim(),
       status,
       prioriteit,
-      planning: planning.trim(),
     });
   }
 
@@ -97,6 +97,19 @@ function IdeeFormulier({ beginwaarden, onOpslaan, onAnnuleren, submitLabel, tite
       </div>
 
       <div className={styles.veld}>
+        <label className={styles.label} htmlFor="idee-informatiehouder">
+          Informatiehouder
+        </label>
+        <input
+          className={styles.invoer}
+          id="idee-informatiehouder"
+          type="text"
+          value={informatiehouder}
+          onChange={(event) => setInformatiehouder(event.target.value)}
+        />
+      </div>
+
+      <div className={styles.veld}>
         <label className={styles.label} htmlFor="idee-winst">
           Winst
         </label>
@@ -155,19 +168,6 @@ function IdeeFormulier({ beginwaarden, onOpslaan, onAnnuleren, submitLabel, tite
             ))}
           </select>
         </div>
-      </div>
-
-      <div className={styles.veld}>
-        <label className={styles.label} htmlFor="idee-planning">
-          Planning
-        </label>
-        <input
-          className={styles.invoer}
-          id="idee-planning"
-          type="text"
-          value={planning}
-          onChange={(event) => setPlanning(event.target.value)}
-        />
       </div>
 
       <div className={styles.knoppen}>

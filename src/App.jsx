@@ -7,12 +7,14 @@ import IdeeDetail from "./pages/IdeeDetail/IdeeDetail";
 import Inloggen from "./pages/Inloggen/Inloggen";
 import NieuwIdee from "./pages/NieuwIdee/NieuwIdee";
 import RuweData from "./pages/RuweData/RuweData";
+import GebundeldeIdeeen from "./pages/GebundeldeIdeeen/GebundeldeIdeeen";
 
 function App() {
   return (
     <Layout>
       <Routes>
         <Route path="/" element={<IdeeenOverzicht />} />
+        <Route path="/gebundelde-ideeen" element={<GebundeldeIdeeen />} />
         <Route path="/acties" element={<ActiesOverzicht />} />
         <Route path="/ruwe-data" element={<RuweData />} />
         <Route path="/nieuw" element={<NieuwIdee />} />

@@ -1,0 +1,185 @@
+@use "../../styles/variables" as *;
+
+.intro {
+  margin-top: 0.4rem;
+}
+
+.fout {
+  margin-top: 0.75rem;
+  color: $fout;
+  font-weight: 700;
+}
+
+.nieuw {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.label,
+.verplaatsLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-weight: 700;
+  color: $blauw;
+}
+
+.invoer,
+.keuze {
+  min-width: 16rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid $rand;
+  border-radius: 4px;
+  background: $wit;
+  color: $tekst;
+}
+
+.opslaan,
+.knop {
+  border-radius: 4px;
+  padding: 0.5rem 0.8rem;
+  cursor: pointer;
+}
+
+.opslaan {
+  background: $blauw;
+  color: $wit;
+  border: 1px solid $blauw;
+}
+
+.knop {
+  background: $wit;
+  color: $blauw;
+  border: 1px solid $blauw;
+}
+
+.bundel {
+  margin-top: 1.25rem;
+  padding: 1rem 1.1rem 1.15rem;
+  background: $wit;
+  border: 1px solid $lavendel;
+}
+
+.kop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.lijst {
+  list-style: none;
+  margin-top: 0.5rem;
+}
+
+.idee {
+  padding: 0.4rem 0;
+  border-top: 1px solid $lavendel;
+}
+
+.regel {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.nummer {
+  flex: 0 0 2.2rem;
+  font-weight: 700;
+  color: $blauw;
+}
+
+.naam {
+  flex: 1 1 auto;
+  color: $link;
+  text-decoration: none;
+}
+
+.naam:hover,
+.naam:focus-visible {
+  text-decoration: underline;
+}
+
+.prio {
+  flex: 0 0 5.5rem;
+  text-align: right;
+}
+
+.menuHouder {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.punten {
+  border: 0;
+  background: transparent;
+  color: $blauw;
+  font-size: 1.3rem;
+  line-height: 1;
+  padding: 0.1rem 0.35rem;
+  cursor: pointer;
+}
+
+.punten:focus-visible {
+  outline: 2px solid $link;
+  outline-offset: 2px;
+}
+
+.menu {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 16rem;
+  background: $wit;
+  border: 1px solid $rand;
+  box-shadow: 0 4px 12px rgba(26, 50, 123, 0.12);
+}
+
+.menuKnop {
+  border: 0;
+  background: $wit;
+  color: $tekst;
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  cursor: pointer;
+}
+
+.menuKnop:hover,
+.menuKnop:focus-visible {
+  background: $lavendel;
+}
+
+.leeg {
+  margin-top: 0.6rem;
+}
+
+@media (max-width: 700px) {
+  .kop {
+    flex-direction: column;
+  }
+
+  .regel {
+    flex-wrap: wrap;
+  }
+
+  .prio {
+    flex-basis: auto;
+    text-align: left;
+  }
+
+  .menu {
+    min-width: 12rem;
+  }
+
+  .invoer,
+  .keuze {
+    min-width: 0;
+    width: 100%;
+  }
+}

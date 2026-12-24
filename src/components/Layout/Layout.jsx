@@ -24,6 +24,12 @@ function Layout({ children }) {
           Ideeën
         </NavLink>
         <NavLink
+          to="/gebundelde-ideeen"
+          className={({ isActive }) => (isActive ? styles.actief : styles.link)}
+        >
+          Gebundelde ideeën
+        </NavLink>
+        <NavLink
           to="/acties"
           className={({ isActive }) => (isActive ? styles.actief : styles.link)}
         >

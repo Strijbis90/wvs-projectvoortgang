@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import StatusLabel from "../../components/StatusLabel/StatusLabel";
 import { useAuth } from "../../context/AuthContext";
 import { useIdeeen } from "../../context/IdeeenContext";
 import { supabase } from "../../lib/supabase";
@@ -17,19 +18,30 @@ function GebundeldeIdeeen() {
   const [bewerkTitel, setBewerkTitel] = useState("");
   const [menuId, setMenuId] = useState("");
   const [verplaatsOpen, setVerplaatsOpen] = useState(false);
+  const [toevoegenId, setToevoegenId] = useState("");
+  const [benodigdhedenOpenId, setBenodigdhedenOpenId] = useState("");
+  const [notities, setNotities] = useState({});
+  const [benodigdheden, setBenodigdheden] = useState("");
 
   async function laadBundels() {
     const bundelResultaat = await supabase.from("bundels").select("*").order("volgorde");
     const koppelResultaat = await supabase.from("bundel_ideeen").select("*").order("volgorde");
+    const notitieResultaat = await supabase.from("bundel_benodigdheden").select("*");
 
-    if (bundelResultaat.error || koppelResultaat.error) {
+    if (bundelResultaat.error || koppelResultaat.error || notitieResultaat.error) {
       setFout("De gebundelde ideeën konden niet worden opgehaald.");
       setLaden(false);
       return;
     }
 
+    const volgendeNotities = {};
+    (notitieResultaat.data ?? []).forEach((notitie) => {
+      volgendeNotities[notitie.bundel_id] = notitie;
+    });
+
     setBundels(bundelResultaat.data ?? []);
     setKoppelingen(koppelResultaat.data ?? []);
+    setNotities(volgendeNotities);
     setFout("");
     setLaden(false);
   }
@@ -131,7 +143,52 @@ function GebundeldeIdeeen() {
       return;
     }
 
+    setToevoegenId("");
     await laadBundels();
+  }
+
+  async function benodigdhedenOpslaan(event) {
+    event.preventDefault();
+
+    if (!gebruiker) {
+      setFout("Log in om de benodigdheden op te slaan.");
+      return;
+    }
+
+    const bestaande = notities[benodigdhedenOpenId];
+    const resultaat = bestaande
+      ? await supabase
+          .from("bundel_benodigdheden")
+          .update({ tekst: benodigdheden })
+          .eq("id", bestaande.id)
+      : await supabase
+          .from("bundel_benodigdheden")
+          .insert({ bundel_id: benodigdhedenOpenId, tekst: benodigdheden })
+          .select("*")
+          .single();
+
+    if (resultaat.error) {
+      setFout("De benodigdheden konden niet worden opgeslagen.");
+      return;
+    }
+
+    setNotities({
+      ...notities,
+      [benodigdhedenOpenId]: bestaande
+        ? { ...bestaande, tekst: benodigdheden }
+        : resultaat.data,
+    });
+    setFout("");
+  }
+
+  function benodigdhedenTonen(bundelId) {
+    if (benodigdhedenOpenId === bundelId) {
+      setBenodigdhedenOpenId("");
+      return;
+    }
+
+    setBenodigdhedenOpenId(bundelId);
+    setBenodigdheden(notities[bundelId]?.tekst ?? "");
   }
 
   async function ideeVerplaatsen(koppelingId, bundelId) {
@@ -184,6 +241,7 @@ function GebundeldeIdeeen() {
           <Link className={styles.naam} to={`/ideeen/${idee.id}`}>
             {idee.onderwerp}
           </Link>
+          <StatusLabel status={idee.status} />
           <span className={styles.prio}>{idee.prioriteit}</span>
           {gebruiker && koppeling ? (
             <span className={styles.menuHouder} data-ideemenu="">
@@ -308,19 +366,51 @@ function GebundeldeIdeeen() {
               <div className={styles.kop}>
                 <h2>{bundel.titel}</h2>
                 {gebruiker ? (
-                  <button
-                    className={styles.knop}
-                    type="button"
-                    onClick={() => {
-                      setBewerkId(bundel.id);
-                      setBewerkTitel(bundel.titel);
-                    }}
-                  >
-                    Titel wijzigen
-                  </button>
+                  <div className={styles.kopKnoppen}>
+                    <button
+                      className={styles.knop}
+                      type="button"
+                      onClick={() => {
+                        setBewerkId(bundel.id);
+                        setBewerkTitel(bundel.titel);
+                        setToevoegenId("");
+                      }}
+                    >
+                      Titel wijzigen
+                    </button>
+                    <button
+                      className={styles.knop}
+                      type="button"
+                      onClick={() => setToevoegenId(toevoegenId === bundel.id ? "" : bundel.id)}
+                    >
+                      Idee toevoegen
+                    </button>
+                  </div>
                 ) : null}
               </div>
             )}
+
+            {toevoegenId === bundel.id ? (
+              losseIdeeen.length === 0 ? (
+                <p className={styles.leeg}>Geen ideeën om toe te voegen.</p>
+              ) : (
+                <label className={styles.verplaatsLabel}>
+                  Kies een idee
+                  <select
+                    className={styles.keuze}
+                    value=""
+                    onChange={(event) => ideeToevoegen(bundel.id, event.target.value)}
+                  >
+                    <option value="">Kies een idee</option>
+                    {losseIdeeen.map((idee) => (
+                      <option key={idee.id} value={idee.id}>
+                        {idee.actienummer} – {idee.onderwerp}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )
+            ) : null}
 
             {vanBundel.length === 0 ? (
               <p className={styles.leeg}>Nog geen ideeën onder deze titel.</p>
@@ -330,23 +420,37 @@ function GebundeldeIdeeen() {
               </ul>
             )}
 
-            {gebruiker && losseIdeeen.length > 0 ? (
-              <label className={styles.verplaatsLabel}>
-                Idee toevoegen
-                <select
-                  className={styles.keuze}
-                  value=""
-                  onChange={(event) => ideeToevoegen(bundel.id, event.target.value)}
-                >
-                  <option value="">Kies een idee</option>
-                  {losseIdeeen.map((idee) => (
-                    <option key={idee.id} value={idee.id}>
-                      {idee.actienummer} – {idee.onderwerp}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : null}
+            <div className={styles.benodigdheden}>
+              <button
+                className={styles.knop}
+                type="button"
+                onClick={() => benodigdhedenTonen(bundel.id)}
+              >
+                Benodigdheden
+              </button>
+              {benodigdhedenOpenId === bundel.id ? (
+                <form className={styles.notitie} onSubmit={benodigdhedenOpslaan}>
+                  <label className={styles.label} htmlFor={`benodigdheden-${bundel.id}`}>
+                    Benodigdheden
+                  </label>
+                  <textarea
+                    className={styles.tekstvlak}
+                    id={`benodigdheden-${bundel.id}`}
+                    rows="6"
+                    value={benodigdheden}
+                    readOnly={!gebruiker}
+                    onChange={(event) => setBenodigdheden(event.target.value)}
+                  />
+                  {gebruiker ? (
+                    <button className={styles.opslaan} type="submit">
+                      Opslaan
+                    </button>
+                  ) : (
+                    <p className={styles.intro}>Log in om de benodigdheden te wijzigen.</p>
+                  )}
+                </form>
+              ) : null}
+            </div>
           </section>
         );
       })}

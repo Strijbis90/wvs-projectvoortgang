@@ -66,8 +66,21 @@
 .kop {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 1rem;
+  background: $blauw;
+  margin: -1rem -1.1rem 0.6rem;
+  padding: 0.7rem 1.1rem;
+}
+
+.bundel h2 {
+  color: $wit;
+}
+
+.bundel > h2 {
+  background: $blauw;
+  margin: -1rem -1.1rem 0.6rem;
+  padding: 0.7rem 1.1rem;
 }
 
 .lijst {
@@ -94,7 +107,8 @@
 
 .naam {
   flex: 1 1 auto;
-  color: $link;
+  color: $blauw;
+  font-weight: 700;
   text-decoration: none;
 }
 
@@ -106,6 +120,35 @@
 .prio {
   flex: 0 0 5.5rem;
   text-align: right;
+}
+
+.kopKnoppen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.benodigdheden {
+  margin-top: 0.8rem;
+}
+
+.notitie {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+
+.tekstvlak {
+  width: 100%;
+  min-height: 8rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid $rand;
+  border-radius: 4px;
+  background: $wit;
+  color: $tekst;
+  resize: vertical;
 }
 
 .menuHouder {
@@ -171,6 +214,10 @@
   .prio {
     flex-basis: auto;
     text-align: left;
+  }
+
+  .kopKnoppen {
+    width: 100%;
   }
 
   .menu {
